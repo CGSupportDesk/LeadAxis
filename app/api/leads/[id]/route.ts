@@ -5,6 +5,8 @@ import { getCurrentUser } from '../../../../src/server/auth'
 import { prisma } from '../../../../src/server/prisma'
 import { assertLeadAccess } from '../../../../src/lib/authz'
 import { changeLeadStage } from '../../../../src/lib/lead-workflow'
+import { buildDuplicateLeadWhere } from '../../../../src/lib/lead-duplicates'
+import { validateLeadInput } from '../../../../src/lib/lead-validation'
 
 const updateSchema = z.object({
   businessName: z.string().trim().min(1).max(240).optional(),
@@ -43,13 +45,23 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (!existing) return NextResponse.json({ error: 'Lead not found' }, { status: 404 })
     assertLeadAccess(user, existing)
     if (input.archived !== undefined && user.role !== 'ADMIN') return NextResponse.json({ error: 'Only administrators can archive or restore leads' }, { status: 403 })
+    const contactUpdateRequested = input.businessName !== undefined || input.phone !== undefined || input.email !== undefined || input.leadLink !== undefined
+    const contactValidation = contactUpdateRequested
+      ? validateLeadInput({ businessName: input.businessName ?? existing.businessName, leadLink: input.leadLink === undefined ? existing.leadLink ?? '' : input.leadLink ?? '', phone: input.phone === undefined ? existing.phone ?? '' : input.phone ?? '', email: input.email === undefined ? existing.email ?? '' : input.email ?? '', classification: input.classification ?? existing.classification })
+      : null
+    const normalizedContact = contactValidation?.valid ? contactValidation.normalized : null
+    if (contactValidation && !contactValidation.valid) return NextResponse.json({ error: 'Validation failed', fields: contactValidation.errors }, { status: 422 })
+    if (contactValidation?.valid) {
+      const duplicate = await prisma.lead.findFirst({ where: { ...buildDuplicateLeadWhere(existing.divisionId, contactValidation.normalized), NOT: { id } }, select: { id: true, reference: true, businessName: true } })
+      if (duplicate) return NextResponse.json({ error: 'A matching active lead already exists', duplicate }, { status: 409 })
+    }
     const workflow = input.stage ? changeLeadStage(user, { ...existing, convertedValue: existing.convertedValue ? Number(existing.convertedValue) : null }, { stage: input.stage, convertedValue: input.convertedValue, lostReason: input.lostReason, expectedVersion: input.expectedVersion }) : null
     const data: Prisma.LeadUpdateInput = { version: input.expectedVersion + 1, updatedBy: { connect: { id: user.id } } }
-    if (input.businessName !== undefined) data.businessName = input.businessName
+    if (input.businessName !== undefined) data.businessName = normalizedContact?.businessName ?? input.businessName
     if (input.ownerName !== undefined) data.ownerName = input.ownerName
-    if (input.phone !== undefined) data.phone = input.phone
-    if (input.email !== undefined) data.email = input.email
-    if (input.leadLink !== undefined) data.leadLink = input.leadLink
+    if (input.phone !== undefined) data.phone = normalizedContact?.phone || null
+    if (input.email !== undefined) data.email = normalizedContact?.email || null
+    if (input.leadLink !== undefined) data.leadLink = normalizedContact?.leadLink || null
     if (input.source !== undefined) data.source = input.source
     if (input.serviceInterest !== undefined) data.serviceInterest = input.serviceInterest
     if (input.estimatedValue !== undefined) data.estimatedValue = input.estimatedValue

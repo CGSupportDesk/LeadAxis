@@ -43,6 +43,13 @@ describe('LeadAxis lead validation', () => {
   })
 })
 
+describe('LeadAxis contact normalization', () => {
+  it('normalizes contact fields consistently for create, import, and edit flows', () => {
+    expect(validateLeadInput({ businessName: 'Acme', phone: '+91 (98765) 43210', classification: 'COLD' })).toMatchObject({ valid: true, normalized: { phone: '+919876543210' } })
+    expect(validateLeadInput({ businessName: 'Acme', email: 'HELLO@ACME.TEST', classification: 'COLD' })).toMatchObject({ valid: true, normalized: { email: 'hello@acme.test' } })
+  })
+})
+
 describe('LeadAxis pipeline workflow', () => {
   it('requires lost reasons and protects against stale writes', () => {
     expect(() => changeLeadStage(studioOwner, lead, { stage: 'LOST', expectedVersion: 1 })).toThrow('reason')
