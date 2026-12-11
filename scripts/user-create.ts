@@ -36,7 +36,7 @@ async function main() {
   const existing = await prisma.user.findUnique({ where: { usernameNormalized: username } })
   if (existing) throw new Error(`Username ${username} already exists; no password or account data was changed`)
   const passwordHash = await argon2.hash(password, { type: argon2.argon2id })
-  const user = await prisma.user.create({ data: { employeeId: `EMP-${Date.now().toString(36).toUpperCase()}`, name, username, usernameNormalized: username, passwordHash, role, status: 'ACTIVE', forcePasswordChange: role !== Role.ADMIN, divisionId: division.id } })
+  const user = await prisma.user.create({ data: { employeeId: `EMP-${Date.now().toString(36).toUpperCase()}`, name, username, usernameNormalized: username, passwordHash, role, status: 'ACTIVE', forcePasswordChange: false, divisionId: division.id } })
   console.log(`${user.role === Role.ADMIN ? 'Administrator' : 'Employee'} ${user.username} created in ${division.name}. Store the password securely; LeadAxis will not display it again.`)
 }
 

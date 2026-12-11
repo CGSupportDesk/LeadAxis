@@ -12,8 +12,8 @@ function required(name: string): string {
 async function main() {
   const accounts = [
     { username: 'admin', name: 'LeadAxis Administrator', password: required('LEADAXIS_ADMIN_PASSWORD'), role: Role.ADMIN, divisionName: 'Studio', forcePasswordChange: false },
-    { username: 'kris', name: 'Kris', password: required('LEADAXIS_STUDIO_PASSWORD'), role: Role.SALES_EXECUTIVE, divisionName: 'Studio', forcePasswordChange: true },
-    { username: 'sach', name: 'Sach', password: required('LEADAXIS_EDTECH_PASSWORD'), role: Role.SALES_EXECUTIVE, divisionName: 'EdTech', forcePasswordChange: true },
+    { username: 'kris', name: 'Kris', password: required('LEADAXIS_STUDIO_PASSWORD'), role: Role.SALES_EXECUTIVE, divisionName: 'Studio', forcePasswordChange: false },
+    { username: 'sach', name: 'Sach', password: required('LEADAXIS_EDTECH_PASSWORD'), role: Role.SALES_EXECUTIVE, divisionName: 'EdTech', forcePasswordChange: false },
   ]
   const divisions = await prisma.division.findMany({ where: { name: { in: ['Studio', 'EdTech'] }, active: true } })
   if (divisions.length !== 2) throw new Error('Both active Studio and EdTech divisions must exist before bootstrapping users')

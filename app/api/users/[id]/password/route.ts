@@ -20,7 +20,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const policy = validatePassword(input.password, target.username)
     if (!policy.valid) return NextResponse.json({ error: policy.message }, { status: 422 })
     await prisma.$transaction(async tx => {
-      await tx.user.update({ where: { id }, data: { passwordHash: await argon2.hash(input.password, { type: argon2.argon2id }), forcePasswordChange: true } })
+      await tx.user.update({ where: { id }, data: { passwordHash: await argon2.hash(input.password, { type: argon2.argon2id }), forcePasswordChange: false } })
       await tx.session.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } })
       await tx.auditLog.create({ data: { action: 'PASSWORD_RESET', entityType: 'User', entityId: id, userId: actor.id } })
     })
