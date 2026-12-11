@@ -66,6 +66,7 @@
 - Reminder processing now uses the Asia/Kolkata business-day boundary and excludes archived, converted, and lost leads before creating deduplicated notifications.
 - New-lead and lead-detail scheduling forms now accept an explicit optional follow-up time instead of silently forcing every appointment to 09:00.
 - Attachment upload failures now run compensating Blob cleanup after a database error and return a controlled response, preventing orphaned private objects.
+- The primary lead modal now supports Save lead, Save and add another, and Save and schedule actions; the latter requires a follow-up date before submission.
 - Administrator duplicate review is now available with division-safe grouping by business, email, or normalized phone; transactional merge preserves activities, follow-ups, attachments, and audit history while archiving the duplicate.
 - Notifications now retain an optional related lead, are individually markable as read, and open the matching lead search when clicked; additive migration `0009_notification_related_lead` is applied in production.
 - Performance reports now export both filter-respecting CSV and Excel workbooks from the same authorized report scope.

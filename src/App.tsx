@@ -132,6 +132,7 @@ export default function App({ user }: { user: CurrentUser }) {
     followUpsDue: 0,
   });
   const [showModal, setShowModal] = useState(false);
+  const [afterLeadSave, setAfterLeadSave] = useState<"close" | "another" | "schedule">("close");
   const [toast, setToast] = useState("");
   const [collapsed, setCollapsed] = useState(false);
   const [dark, setDark] = useState(false);
@@ -314,6 +315,10 @@ export default function App({ user }: { user: CurrentUser }) {
   async function createLead(event: FormEvent) {
     event.preventDefault();
     setFormError("");
+    if (afterLeadSave === "schedule" && !newLeadFollowUp) {
+      setFormError("Choose a follow-up date before using Save and schedule");
+      return;
+    }
     const response = await fetch("/api/leads", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -342,7 +347,6 @@ export default function App({ user }: { user: CurrentUser }) {
       setFormError(payload.error ?? "Unable to save lead");
       return;
     }
-    setShowModal(false);
     setNewLeadName("");
     setNewLeadOwnerName("");
     setNewLeadPhone("");
@@ -356,6 +360,9 @@ export default function App({ user }: { user: CurrentUser }) {
     setNewLeadValue("");
     setNewLeadSource("");
     setNewLeadServiceInterest("");
+    const keepOpen = afterLeadSave === "another";
+    setAfterLeadSave("close");
+    setShowModal(keepOpen);
     notify("Lead saved successfully");
     await Promise.all([reloadLeads(leadPage), reloadSummary()]);
   }
@@ -727,7 +734,10 @@ export default function App({ user }: { user: CurrentUser }) {
                 </button>
                 <button
                   className="button primary"
-                  onClick={() => setShowModal(true)}
+                  onClick={() => {
+                    setAfterLeadSave("close");
+                    setShowModal(true);
+                  }}
                 >
                   <Plus size={17} /> Add new lead
                 </button>
@@ -1352,7 +1362,13 @@ export default function App({ user }: { user: CurrentUser }) {
               >
                 Cancel
               </button>
-              <button type="submit" className="button primary">
+              <button type="submit" className="button secondary" onClick={() => setAfterLeadSave("another")}>
+                Save and add another
+              </button>
+              <button type="submit" className="button secondary" onClick={() => setAfterLeadSave("schedule")}>
+                Save and schedule
+              </button>
+              <button type="submit" className="button primary" onClick={() => setAfterLeadSave("close")}>
                 Save lead <ChevronRight size={16} />
               </button>
             </div>
