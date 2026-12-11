@@ -56,7 +56,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       if (duplicate) return NextResponse.json({ error: 'A matching active lead already exists', duplicate }, { status: 409 })
     }
     const workflow = input.stage ? changeLeadStage(user, { ...existing, convertedValue: existing.convertedValue ? Number(existing.convertedValue) : null }, { stage: input.stage, convertedValue: input.convertedValue, lostReason: input.lostReason, expectedVersion: input.expectedVersion }) : null
-    const data: Prisma.LeadUpdateInput = { version: input.expectedVersion + 1, updatedBy: { connect: { id: user.id } } }
+    const data: Prisma.LeadUncheckedUpdateManyInput = { version: input.expectedVersion + 1, updatedById: user.id }
     if (input.businessName !== undefined) data.businessName = normalizedContact?.businessName ?? input.businessName
     if (input.ownerName !== undefined) data.ownerName = input.ownerName
     if (input.phone !== undefined) data.phone = normalizedContact?.phone || null
