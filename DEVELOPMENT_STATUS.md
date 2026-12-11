@@ -87,6 +87,8 @@
 - `vercel.json` now uses the unified verification build and LeadAxis-specific security headers without legacy external media or form endpoints.
 - Vercel confirms the intended `leadaxis369` project is connected to `CGSupportDesk/LeadAxis` on `main`, with a Neon resource named `leadaxis-db` attached and production connection variables present.
 - GitHub Actions run 86 (`48697304327`) for commit `6c86649` completed successfully with unit tests, PostgreSQL integration tests, typecheck, lint, production build, and the full local Playwright smoke suite; the optional public smoke step was skipped because no isolated public target is configured.
+- The current follow-up consistency fixes are on `main` (`051749d`): lead creation/import creates owner-assigned pending follow-ups, follow-up completion/rescheduling synchronizes the lead’s next date, and closed follow-ups cannot be updated again.
+- The latest public Playwright authentication run completed with 5 passing boundary tests; the 3 authenticated mutation/isolation cases remain intentionally skipped because no isolated public credentials are configured.
 
 ## Remaining work
 
