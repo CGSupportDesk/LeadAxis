@@ -61,6 +61,7 @@
 - Active message templates are now available inside lead interaction forms, filtered by channel, with `{{businessName}}`, `{{phone}}`, and `{{email}}` substitutions before recording the activity.
 - Lead detail now exposes an optimistic-version-protected edit form for business name, contact details, link, source, service interest, and estimated value.
 - Lead detail now provides complete, reschedule, and cancel actions for the earliest pending follow-up, keeping the calendar and lead record synchronized through the same transactional API.
+- Calendar follow-up cards now provide an explicit authorized “Open lead” action, and follow-up controls are explicitly non-submitting buttons so calendar interactions cannot accidentally trigger surrounding forms.
 - Administrator duplicate review is now available with division-safe grouping by business, email, or normalized phone; transactional merge preserves activities, follow-ups, attachments, and audit history while archiving the duplicate.
 - Notifications now retain an optional related lead, are individually markable as read, and open the matching lead search when clicked; additive migration `0009_notification_related_lead` is applied in production.
 - Performance reports now export both filter-respecting CSV and Excel workbooks from the same authorized report scope.
