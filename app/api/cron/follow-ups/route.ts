@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { readServerEnv } from '../../../../src/lib/env'
-import { followUpNotificationDedupeKey, isAuthorizedCronRequest } from '../../../../src/lib/cron'
+import { endOfBusinessDayUtc, followUpNotificationDedupeKey, isAuthorizedCronRequest } from '../../../../src/lib/cron'
 import { prisma } from '../../../../src/server/prisma'
 
 export const runtime = 'nodejs'
@@ -8,9 +8,8 @@ export const runtime = 'nodejs'
 export async function GET(request: NextRequest) {
   const { cronSecret } = readServerEnv(process.env)
   if (!isAuthorizedCronRequest(request.headers.get('authorization'), cronSecret)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const now = new Date()
-  const endOfDay = new Date(now); endOfDay.setHours(23, 59, 59, 999)
-  const due = await prisma.followUp.findMany({ where: { status: 'PENDING', scheduledAt: { lte: endOfDay } }, select: { id: true, leadId: true, userId: true, scheduledAt: true, lead: { select: { businessName: true, reference: true } } } })
+  const endOfDay = endOfBusinessDayUtc(new Date())
+  const due = await prisma.followUp.findMany({ where: { status: 'PENDING', scheduledAt: { lte: endOfDay }, lead: { archivedAt: null, stage: { notIn: ['CONVERTED', 'LOST'] } } }, select: { id: true, leadId: true, userId: true, scheduledAt: true, lead: { select: { businessName: true, reference: true } } } })
   let created = 0
   for (const followUp of due) {
     const dedupeKey = followUpNotificationDedupeKey(followUp.id, followUp.scheduledAt)

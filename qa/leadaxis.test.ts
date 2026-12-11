@@ -8,7 +8,7 @@ import { parseLeadsFromCsv, parseLeadsFromSpreadsheet, serializeLeadsToCsv } fro
 import * as XLSX from 'xlsx'
 import { validatePassword } from '../src/lib/password-policy'
 import { readServerEnv } from '../src/lib/env'
-import { followUpNotificationDedupeKey, isAuthorizedCronRequest } from '../src/lib/cron'
+import { businessDateKey, endOfBusinessDayUtc, followUpNotificationDedupeKey, isAuthorizedCronRequest } from '../src/lib/cron'
 import { buildDuplicateLeadWhere } from '../src/lib/lead-duplicates'
 import { middleware } from '../middleware'
 import { NextRequest } from 'next/server'
@@ -118,7 +118,9 @@ describe('LeadAxis scheduled reminders', () => {
     expect(isAuthorizedCronRequest('Bearer cron-secret', 'cron-secret')).toBe(true)
     expect(isAuthorizedCronRequest('Bearer wrong', 'cron-secret')).toBe(false)
     expect(isAuthorizedCronRequest(null, 'cron-secret')).toBe(false)
-    expect(followUpNotificationDedupeKey('follow-1', new Date('2026-12-11T18:30:00Z'))).toBe('follow-up:follow-1:2026-12-11')
+    expect(businessDateKey(new Date('2026-12-11T18:30:00Z'))).toBe('2026-12-12')
+    expect(endOfBusinessDayUtc(new Date('2026-12-11T18:30:00Z')).toISOString()).toBe('2026-12-12T18:29:59.999Z')
+    expect(followUpNotificationDedupeKey('follow-1', new Date('2026-12-11T18:30:00Z'))).toBe('follow-up:follow-1:2026-12-12')
   })
 })
 

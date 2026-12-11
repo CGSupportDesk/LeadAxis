@@ -63,6 +63,7 @@
 - Lead detail now provides complete, reschedule, and cancel actions for the earliest pending follow-up, keeping the calendar and lead record synchronized through the same transactional API.
 - Calendar follow-up cards now provide an explicit authorized “Open lead” action, and follow-up controls are explicitly non-submitting buttons so calendar interactions cannot accidentally trigger surrounding forms.
 - Closing a lead by conversion, loss, or archive now transactionally cancels its pending follow-ups, clears the derived next-follow-up field, and records the cancelled count in the audit event so closed leads cannot keep generating active reminders.
+- Reminder processing now uses the Asia/Kolkata business-day boundary and excludes archived, converted, and lost leads before creating deduplicated notifications.
 - Administrator duplicate review is now available with division-safe grouping by business, email, or normalized phone; transactional merge preserves activities, follow-ups, attachments, and audit history while archiving the duplicate.
 - Notifications now retain an optional related lead, are individually markable as read, and open the matching lead search when clicked; additive migration `0009_notification_related_lead` is applied in production.
 - Performance reports now export both filter-respecting CSV and Excel workbooks from the same authorized report scope.
