@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { PipelineStage, LeadClassification, Prisma } from '@prisma/client'
+import { PipelineStage, LeadClassification, FollowUpStatus, Prisma } from '@prisma/client'
 import { z } from 'zod'
 import { getCurrentUser } from '../../../../src/server/auth'
 import { prisma } from '../../../../src/server/prisma'
@@ -57,11 +57,16 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (input.nextFollowUpAt !== undefined) data.nextFollowUpAt = input.nextFollowUpAt ? new Date(input.nextFollowUpAt) : null
     if (input.archived !== undefined) data.archivedAt = input.archived ? new Date() : null
     if (workflow) { data.stage = workflow.stage as PipelineStage; data.convertedAt = workflow.convertedAt; data.convertedValue = workflow.convertedValue; data.lostReason = workflow.lostReason }
+    const closesActiveWork = input.archived === true || workflow?.stage === 'CONVERTED' || workflow?.stage === 'LOST'
+    if (closesActiveWork) data.nextFollowUpAt = null
     const updated = await prisma.$transaction(async tx => {
       const result = await tx.lead.updateMany({ where: { id, version: input.expectedVersion }, data })
       if (result.count !== 1) throw new Error('This lead changed while you were editing it')
+      const closedFollowUps = closesActiveWork
+        ? await tx.followUp.updateMany({ where: { leadId: id, status: FollowUpStatus.PENDING }, data: { status: FollowUpStatus.CANCELLED } })
+        : { count: 0 }
       const lead = await tx.lead.findUniqueOrThrow({ where: { id } })
-      await tx.auditLog.create({ data: { action: input.archived !== undefined ? (input.archived ? 'LEAD_ARCHIVED' : 'LEAD_RESTORED') : input.stage ? 'LEAD_STAGE_CHANGED' : 'LEAD_UPDATED', entityType: 'Lead', entityId: id, after: { stage: lead.stage, archivedAt: lead.archivedAt?.toISOString() ?? null, version: lead.version }, userId: user.id } })
+      await tx.auditLog.create({ data: { action: input.archived !== undefined ? (input.archived ? 'LEAD_ARCHIVED' : 'LEAD_RESTORED') : input.stage ? 'LEAD_STAGE_CHANGED' : 'LEAD_UPDATED', entityType: 'Lead', entityId: id, after: { stage: lead.stage, archivedAt: lead.archivedAt?.toISOString() ?? null, version: lead.version, cancelledFollowUps: closedFollowUps.count }, userId: user.id } })
       return lead
     })
     return NextResponse.json({ lead: updated })
