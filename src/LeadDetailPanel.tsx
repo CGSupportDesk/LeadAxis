@@ -6,6 +6,7 @@ import AttachmentSection from './AttachmentSection'
 
 type LeadSummary = { dbId: string; business: string; classification: 'Hot' | 'Cold'; stage: string; owner: string; division: string }
 type Activity = { id: string; type: string; body: string; metadata?: { outcome?: string } | null; createdAt: string; user?: { name?: string | null; username?: string | null } | null }
+type MessageTemplate = { id: string; name: string; channel: string; body: string; active: boolean }
 type FollowUp = { id: string; scheduledAt: string; status: string; note: string | null }
 type LeadDetail = LeadSummary & { version: number; phone: string | null; email: string | null; leadLink: string | null; nextFollowUpAt: string | null; archivedAt: string | null; activities: Activity[]; followUps: FollowUp[] }
 
@@ -16,6 +17,8 @@ export default function LeadDetailPanel({ lead, onClose, notify, isAdmin = false
   const [activityType, setActivityType] = useState('COMMENT')
   const [activityOutcome, setActivityOutcome] = useState('')
   const [activityBody, setActivityBody] = useState('')
+  const [templates, setTemplates] = useState<MessageTemplate[]>([])
+  const [templateId, setTemplateId] = useState('')
   const [followUpDate, setFollowUpDate] = useState('')
   const [followUpNote, setFollowUpNote] = useState('')
   const [saving, setSaving] = useState(false)
@@ -29,6 +32,20 @@ export default function LeadDetailPanel({ lead, onClose, notify, isAdmin = false
     setLoading(false)
   }, [lead.dbId])
   useEffect(() => { void Promise.resolve().then(load) }, [load])
+  useEffect(() => {
+    fetch('/api/message-templates')
+      .then(response => response.ok ? response.json() : Promise.reject(new Error('Unable to load message templates')))
+      .then(payload => setTemplates((payload.templates ?? []).filter((template: MessageTemplate) => template.active)))
+      .catch(() => setTemplates([]))
+  }, [])
+
+  function applyTemplate(id: string) {
+    setTemplateId(id)
+    const template = templates.find(item => item.id === id)
+    if (!template) return
+    setActivityType(template.channel)
+    setActivityBody(template.body.replaceAll('{{businessName}}', lead.business).replaceAll('{{phone}}', detail?.phone ?? '').replaceAll('{{email}}', detail?.email ?? ''))
+  }
 
   async function addActivity(event: FormEvent) {
     event.preventDefault(); if (!activityBody.trim()) return; setSaving(true)
@@ -73,7 +90,7 @@ export default function LeadDetailPanel({ lead, onClose, notify, isAdmin = false
     {loading ? <div className="empty">Loading lead history…</div> : error ? <div className="form-error" role="alert">{error}</div> : detail && <>
       <div className="detail-summary"><span className={`division-pill ${detail.classification === 'Hot' ? 'studio' : 'edtech'}`}>{detail.classification}</span><select value={detail.stage.replaceAll(' ', '_').toUpperCase()} onChange={event => void changeStage(event.target.value)} disabled={saving} aria-label="Pipeline stage"><option value="NEW_LEAD">New Lead</option><option value="CONTACTED">Contacted</option><option value="FOLLOW_UP">Follow-up</option><option value="INTERESTED">Interested</option><option value="PROPOSAL_SENT">Proposal Sent</option><option value="NEGOTIATION">Negotiation</option><option value="CONVERTED">Converted</option><option value="LOST">Lost</option></select><button className="button secondary" onClick={() => void updateLead({ classification: detail.classification === 'Hot' ? 'COLD' : 'HOT' })} disabled={saving}>{detail.classification === 'Hot' ? 'Mark cold' : 'Mark hot'}</button>{isAdmin && <button className="button secondary" onClick={() => void updateLead({ archived: !detail.archivedAt })} disabled={saving}>{detail.archivedAt ? 'Restore lead' : 'Archive lead'}</button>}</div>
       <div className="detail-grid"><section><h3>Contact</h3><p>{detail.phone || 'No phone recorded'}</p><p>{detail.email || 'No email recorded'}</p>{detail.leadLink && <p><a href={detail.leadLink} target="_blank" rel="noreferrer">Open lead link</a></p>}</section><section><h3>Next follow-up</h3><p>{detail.nextFollowUpAt ? new Date(detail.nextFollowUpAt).toLocaleString('en-IN') : 'Not scheduled'}</p></section></div>
-      <form className="detail-form" onSubmit={addActivity}><h3>Record interaction</h3><div className="form-grid"><label>Type<select value={activityType} onChange={event => setActivityType(event.target.value)}><option value="COMMENT">Comment</option><option value="CALL">Call</option><option value="WHATSAPP">WhatsApp</option><option value="INSTAGRAM">Instagram</option><option value="EMAIL">Email</option></select></label>{activityType !== 'COMMENT' && <label>Outcome<select value={activityOutcome} onChange={event => setActivityOutcome(event.target.value)}><option value="">Select outcome</option>{contactOutcomes.map(outcome => <option key={outcome} value={outcome}>{outcome}</option>)}</select></label>}<label className="wide">Notes<textarea value={activityBody} onChange={event => setActivityBody(event.target.value)} required rows={2} placeholder="What happened?" /></label></div><button className="button primary" disabled={saving}><MessageSquare size={16} /> Record activity</button></form>
+      <form className="detail-form" onSubmit={addActivity}><h3>Record interaction</h3><div className="form-grid"><label>Type<select value={activityType} onChange={event => { setActivityType(event.target.value); setTemplateId('') }}><option value="COMMENT">Comment</option><option value="CALL">Call</option><option value="WHATSAPP">WhatsApp</option><option value="INSTAGRAM">Instagram</option><option value="EMAIL">Email</option></select></label>{activityType !== 'COMMENT' && <label>Outcome<select value={activityOutcome} onChange={event => setActivityOutcome(event.target.value)}><option value="">Select outcome</option>{contactOutcomes.map(outcome => <option key={outcome} value={outcome}>{outcome}</option>)}</select></label>}{activityType !== 'COMMENT' && templates.some(template => template.channel === activityType) && <label>Use template<select value={templateId} onChange={event => applyTemplate(event.target.value)}><option value="">Start from template</option>{templates.filter(template => template.channel === activityType).map(template => <option key={template.id} value={template.id}>{template.name}</option>)}</select></label>}<label className="wide">Notes<textarea value={activityBody} onChange={event => setActivityBody(event.target.value)} required rows={2} placeholder="What happened?" /></label></div><button className="button primary" disabled={saving}><MessageSquare size={16} /> Record activity</button></form>
       <form className="detail-form" onSubmit={scheduleFollowUp}><h3>Schedule follow-up</h3><div className="form-grid"><label>Date<input type="date" value={followUpDate} min={new Date().toISOString().slice(0, 10)} onChange={event => setFollowUpDate(event.target.value)} required /></label><label>Note<input value={followUpNote} onChange={event => setFollowUpNote(event.target.value)} placeholder="Call back with proposal" /></label></div><button className="button secondary" disabled={saving}><CalendarClock size={16} /> Schedule</button></form>
       <section className="activity-history"><div className="panel-header"><h3>Activity history</h3><button className="icon-btn" onClick={() => void load()} aria-label="Refresh history"><RefreshCw size={16} /></button></div>{detail.activities.length === 0 ? <div className="empty">No activity recorded yet.</div> : detail.activities.map(activity => <article className="activity-item" key={activity.id}><div className="activity-icon"><Phone size={14} /></div><div><strong>{activity.type.replaceAll('_', ' ')}{activity.metadata?.outcome ? ` · ${activity.metadata.outcome}` : ''}</strong><p>{activity.body}</p><small>{activity.user?.name || activity.user?.username || 'Workspace user'} · {new Date(activity.createdAt).toLocaleString('en-IN')}</small></div></article>)}</section><AttachmentSection leadId={lead.dbId} notify={notify} />
     </>}

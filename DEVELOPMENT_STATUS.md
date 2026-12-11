@@ -58,6 +58,7 @@
 - The installable mobile shell now registers a minimal service worker; authenticated API responses are explicitly excluded from caching.
 - Follow-up calendar/action-center, performance reports with CSV export, notifications, audit-log UI, and role-aware navigation are implemented.
 - Configurable contact outcomes are now selectable when recording calls or messages, stored in activity metadata, rendered in lead history, and included in the corresponding audit event.
+- Active message templates are now available inside lead interaction forms, filtered by channel, with `{{businessName}}`, `{{phone}}`, and `{{email}}` substitutions before recording the activity.
 - Dashboard “Today’s focus” actions now complete the corresponding persisted follow-up through `PATCH /api/follow-ups/:id` and refresh the live queue; the calendar shortcut is also actionable.
 - Lead creation and import now create assigned pending follow-up records whenever a future follow-up date is entered; completion and rescheduling keep `Lead.nextFollowUpAt`, dashboard counts, notifications, and activity history synchronized.
 - Follow-up ownership is assigned to the lead owner even when an administrator creates or schedules the follow-up, so employee dashboards and reminders receive the correct records.
