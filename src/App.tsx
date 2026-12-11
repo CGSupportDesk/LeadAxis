@@ -1265,9 +1265,10 @@ export default function App({ user }: { user: CurrentUser }) {
               </label>
               <label>
                 Next follow-up
-                <input
+                    <input
                   type="date"
                   value={newLeadFollowUp}
+                      min={new Date().toISOString().slice(0, 10)}
                   onChange={(event) => setNewLeadFollowUp(event.target.value)}
                 />
               </label>

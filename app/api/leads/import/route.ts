@@ -32,6 +32,10 @@ export async function POST(request: NextRequest) {
         if (duplicate) throw new Error(`Duplicate active lead found for ${row.business}`)
         const lead = await tx.lead.create({ data: { reference: row.id || `LD-${Date.now().toString(36).toUpperCase()}-${count}`, businessName: validation.normalized.businessName, leadLink: validation.normalized.leadLink || null, phone: validation.normalized.phone || null, email: validation.normalized.email || null, ownerName: ownerName || owner.name, classification, stage: row.stage.toUpperCase().replaceAll(' ', '_') as 'NEW_LEAD', contactChannels: row.contactChannel ? row.contactChannel.split(/[;,]/).map(channel => channel.trim().toUpperCase()).filter(Boolean) : [], source: row.source || null, estimatedValue: row.value ? Number(row.value.replace(/[^0-9.-]/g, '')) : null, nextFollowUpAt: row.followUp ? new Date(row.followUp) : null, divisionId: division.id, ownerId: owner.id, createdById: user.id, updatedById: user.id, importBatchId: batch.id } })
         if (row.comments) await tx.activity.create({ data: { type: 'COMMENT', body: row.comments, leadId: lead.id, userId: user.id } })
+        if (row.followUp) {
+          const followUp = await tx.followUp.create({ data: { scheduledAt: new Date(row.followUp), note: row.comments || null, leadId: lead.id, userId: user.id } })
+          await tx.activity.create({ data: { type: 'FOLLOW_UP_SCHEDULED', body: `Follow-up scheduled for ${followUp.scheduledAt.toISOString()}`, leadId: lead.id, userId: user.id, metadata: { followUpId: followUp.id } } })
+        }
         await tx.auditLog.create({ data: { action: 'LEAD_IMPORTED', entityType: 'Lead', entityId: lead.id, after: { reference: lead.reference }, userId: user.id } })
         count += 1
       }

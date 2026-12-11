@@ -39,6 +39,7 @@ describe('LeadAxis lead validation', () => {
     expect(validateLeadInput({ businessName: '  Acme  ', classification: 'COLD' }).valid).toBe(false)
     const result = validateLeadInput({ businessName: '  Acme  ', email: 'HELLO@ACME.COM', classification: 'COLD' })
     expect(result).toEqual({ valid: true, normalized: { businessName: 'Acme', email: 'hello@acme.com', leadLink: '', phone: '', classification: 'COLD' } })
+    expect(validateLeadInput({ businessName: 'Acme', phone: '+919999999999', classification: 'COLD', followUpAt: new Date(Date.now() - 60_000).toISOString() })).toMatchObject({ valid: false })
   })
 })
 

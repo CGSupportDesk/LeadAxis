@@ -27,7 +27,11 @@ export function validateLeadInput(input: LeadInput): ValidationResult {
   if (email && !emailPattern.test(email)) errors.email = 'Enter a valid email address'
   if (leadLink && !urlPattern.test(leadLink)) errors.leadLink = 'Enter a valid URL beginning with http:// or https://'
   if (!phone && !email && !leadLink) errors.contact = 'Add at least one phone number, email address, or lead link'
-  if (input.followUpAt && Number.isNaN(Date.parse(input.followUpAt))) errors.followUpAt = 'Enter a valid follow-up date'
+  if (input.followUpAt) {
+    const followUpTime = Date.parse(input.followUpAt)
+    if (Number.isNaN(followUpTime)) errors.followUpAt = 'Enter a valid follow-up date'
+    else if (followUpTime <= Date.now()) errors.followUpAt = 'Follow-up must be scheduled in the future'
+  }
 
   if (Object.keys(errors).length > 0) return { valid: false, errors }
   return { valid: true, normalized: { ...input, businessName, phone, email, leadLink } }
