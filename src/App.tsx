@@ -49,6 +49,10 @@ type Lead = {
   value: string;
   followUp: string;
   followUpId: string | null;
+  phone: string | null;
+  email: string | null;
+  leadLink: string | null;
+  instagramProfile: string | null;
 };
 type ApiLead = {
   id: string;
@@ -60,6 +64,10 @@ type ApiLead = {
   stage: string;
   estimatedValue: string | number | null;
   nextFollowUpAt: string | null;
+  phone: string | null;
+  email: string | null;
+  leadLink: string | null;
+  instagramProfile: string | null;
   division: { name: string };
   followUps?: Array<{ id: string }>;
 };
@@ -959,13 +967,15 @@ export default function App({ user }: { user: CurrentUser }) {
                               </span>
                             </td>
                             <td>
-                              <button
-                                className="row-more"
-                                onClick={() => setSelectedLead(lead)}
-                                aria-label={`Open ${lead.business}`}
-                              >
-                                <MoreHorizontal size={18} />
-                              </button>
+                              <div className="heading-actions">
+                                {lead.phone && <a className="row-more" href={`tel:${lead.phone}`} aria-label={`Call ${lead.business}`} title="Call">☎</a>}
+                                {lead.phone && <a className="row-more" href={`https://wa.me/${lead.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${lead.business}`} title="WhatsApp">W</a>}
+                                {lead.email && <a className="row-more" href={`mailto:${lead.email}`} aria-label={`Email ${lead.business}`} title="Email">@</a>}
+                                {lead.instagramProfile && <a className="row-more" href={lead.instagramProfile} target="_blank" rel="noreferrer" aria-label={`Open Instagram for ${lead.business}`} title="Instagram">◎</a>}
+                                <button type="button" className="row-more" onClick={() => setSelectedLead(lead)} aria-label={`Open ${lead.business}`} title="Open details">
+                                  <MoreHorizontal size={18} />
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -1425,6 +1435,10 @@ function toUiLead(lead: ApiLead): Lead {
         })
       : "Not scheduled",
     followUpId: lead.followUps?.[0]?.id ?? null,
+    phone: lead.phone,
+    email: lead.email,
+    leadLink: lead.leadLink,
+    instagramProfile: lead.instagramProfile,
   };
 }
 function percent(value: number, total: number) {
