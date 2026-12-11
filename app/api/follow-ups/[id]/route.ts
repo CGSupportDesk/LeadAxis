@@ -15,6 +15,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const existing = await prisma.followUp.findUnique({ where: { id }, include: { lead: true } })
     if (!existing) return NextResponse.json({ error: 'Follow-up not found' }, { status: 404 })
     assertLeadAccess(user, existing.lead)
+    if (existing.lead.archivedAt || existing.lead.stage === 'CONVERTED' || existing.lead.stage === 'LOST') return NextResponse.json({ error: 'Closed leads cannot update follow-ups' }, { status: 409 })
     if (existing.status !== 'PENDING') return NextResponse.json({ error: 'Follow-up is already closed' }, { status: 409 })
     if (input.rescheduleAt && input.status !== 'CANCELLED') return NextResponse.json({ error: 'Rescheduling must cancel the current follow-up' }, { status: 422 })
     if (input.rescheduleAt && new Date(input.rescheduleAt) <= new Date()) return NextResponse.json({ error: 'Rescheduled time must be in the future' }, { status: 422 })

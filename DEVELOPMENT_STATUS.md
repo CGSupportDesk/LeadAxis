@@ -122,6 +122,7 @@
 - The latest production alias has been manually verified for LeadAxis branding, password visibility, and generic invalid-credential handling; the public alias is not used for authenticated CI because no safe test credentials are configured there.
 - Production provisioning is now verified: the admin dashboard lists `admin` in Studio, `kris` in Studio, and `sach` in EdTech; administrator-selected passwords are used immediately, with voluntary password changes still available from Settings.
 - Authenticated production Blob upload/download/delete behavior is now verified with a controlled temporary lead; the private `leadaxis-files` store and its Vercel Blob variables are configured for Production and Preview, and the test lead was archived after cleanup.
+- A live temporary-lead smoke also verified the main mutation chain: contact normalization on edit, interaction logging, follow-up scheduling, follow-up completion, and archive cleanup all succeeded against the production API.
 - The earlier local Blob round-trip was rejected because the workspace token did not match the store; the production round-trip is now the authoritative verification.
 - Vercel production environment configuration: Neon connection, `DIRECT_URL`, `SESSION_SECRET`, `CRON_SECRET`, and Blob variables are configured; end-to-end cron execution remains unverified.
 - A live `GET /api/cron/reminders` invocation with the workspace-configured cron secret returned `401 Unauthorized`; the live secret/deployment pairing requires external configuration review.
