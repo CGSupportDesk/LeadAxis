@@ -29,3 +29,5 @@ Verify that:
 Use private reports for targets, conversion, revenue, follow-ups, and employee performance. Review audit logs for assignment, stage, archive/restore, password, and permission changes.
 
 Production data exports and attachments must be handled as confidential data and must not be published through public URLs.
+
+Password resets take effect immediately. Users are not forced through a separate first-sign-in password-change step; they may voluntarily rotate their password from Settings.
