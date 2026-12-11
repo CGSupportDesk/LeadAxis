@@ -480,7 +480,8 @@ export default function App({ user }: { user: CurrentUser }) {
           <button
             className="icon-btn sidebar-toggle"
             onClick={() => setCollapsed(!collapsed)}
-            aria-label="Collapse sidebar"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             <PanelLeftClose size={17} />
           </button>
@@ -508,20 +509,26 @@ export default function App({ user }: { user: CurrentUser }) {
               className={`side-link ${active === label ? "active" : ""}`}
               key={label}
               onClick={() => setActive(label)}
+              aria-label={label}
+              aria-current={active === label ? "page" : undefined}
+              title={collapsed ? label : undefined}
             >
               <Icon size={18} />
               {!collapsed && <span>{label}</span>}
             </button>
           ))}
         </div>
-        {user.role === "ADMIN" && !collapsed && (
+        {user.role === "ADMIN" && (
           <div className="side-section">
-            <span className="side-label">Manage</span>
+            {!collapsed && <span className="side-label">Manage</span>}
             {adminNav.map(({ label, icon: Icon }) => (
               <button
                 className={`side-link ${active === label ? "active" : ""}`}
                 key={label}
                 onClick={() => setActive(label)}
+                aria-label={label}
+                aria-current={active === label ? "page" : undefined}
+                title={collapsed ? label : undefined}
               >
                 <Icon size={18} />
                 <span>{label}</span>
@@ -533,6 +540,9 @@ export default function App({ user }: { user: CurrentUser }) {
           <button
             className={`side-link ${active === "Settings" ? "active" : ""}`}
             onClick={() => setActive("Settings")}
+            aria-label="Settings"
+            aria-current={active === "Settings" ? "page" : undefined}
+            title={collapsed ? "Settings" : undefined}
           >
             <Settings size={18} />
             {!collapsed && <span>Settings</span>}
@@ -542,6 +552,8 @@ export default function App({ user }: { user: CurrentUser }) {
             onClick={() =>
               notify("Use the workspace guide for LeadAxis operating help")
             }
+            aria-label="Help center"
+            title={collapsed ? "Help center" : undefined}
           >
             <CircleHelp size={18} />
             {!collapsed && <span>Help center</span>}
@@ -601,6 +613,7 @@ export default function App({ user }: { user: CurrentUser }) {
             <button
               className="avatar avatar-blue"
               onClick={logout}
+              aria-label="Sign out"
               title="Sign out"
             >
               LA
