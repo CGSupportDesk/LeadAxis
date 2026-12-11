@@ -71,6 +71,7 @@
 - Help center is now an in-app Quick help panel with actionable guidance for lead entry, follow-ups, activity logging, and administrator operations instead of a toast-only placeholder.
 - Follow-up scheduling and calendar reads now reject or hide archived, converted, and lost leads at the server boundary, protecting the active queue even if legacy pending records exist.
 - Dashboard and performance-report follow-up counts now use the same Asia/Kolkata business-day window and active-lead scope as the calendar and reminder job.
+- CSV, Excel, and performance report exports now neutralize spreadsheet formula prefixes to prevent formula injection when files are opened in spreadsheet software.
 - Administrator duplicate review is now available with division-safe grouping by business, email, or normalized phone; transactional merge preserves activities, follow-ups, attachments, and audit history while archiving the duplicate.
 - Notifications now retain an optional related lead, are individually markable as read, and open the matching lead search when clicked; additive migration `0009_notification_related_lead` is applied in production.
 - Performance reports now export both filter-respecting CSV and Excel workbooks from the same authorized report scope.

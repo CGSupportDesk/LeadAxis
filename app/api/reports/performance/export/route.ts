@@ -3,8 +3,9 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import * as XLSX from 'xlsx'
 import { getCurrentUser } from '../../../../../src/server/auth'
 import { prisma } from '../../../../../src/server/prisma'
+import { protectSpreadsheetCell } from '../../../../../src/lib/csv'
 
-function csv(value: unknown): string { const text = String(value ?? '').replace(/\r?\n/g, ' '); return /[",]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text }
+function csv(value: unknown): string { const text = protectSpreadsheetCell(value); return /[",]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text }
 
 export async function GET(request: NextRequest) {
   const actor = await getCurrentUser(request)
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest) {
   }
   if (url.searchParams.get('format') === 'xlsx') {
     const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([headers, ...rows]), 'Performance')
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([headers, ...rows.map(row => row.map(protectSpreadsheetCell))]), 'Performance')
     const output = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
     return new NextResponse(new Uint8Array(output), { headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': `attachment; filename="leadaxis-performance-${from.toISOString().slice(0, 10)}-${to.toISOString().slice(0, 10)}.xlsx"`, 'Cache-Control': 'private, no-store' } })
   }

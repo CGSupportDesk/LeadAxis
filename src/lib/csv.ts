@@ -61,8 +61,13 @@ function parseImportRows(rows: string[][]): ExportLead[] {
 }
 
 function escapeCsv(value: string): string {
-  const normalized = String(value).replace(/\r?\n/g, ' ')
+  const normalized = protectSpreadsheetCell(value)
   return /[",]/.test(normalized) ? `"${normalized.replace(/"/g, '""')}"` : normalized
+}
+
+export function protectSpreadsheetCell(value: unknown): string {
+  const normalized = String(value ?? '').replace(/\r?\n/g, ' ')
+  return /^[=+\-@]/.test(normalized) ? `'${normalized}` : normalized
 }
 
 function parseRows(csv: string): string[][] {

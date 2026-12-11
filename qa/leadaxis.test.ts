@@ -71,9 +71,13 @@ describe('LeadAxis analytics and sessions', () => {
 
 describe('LeadAxis export', () => {
   it('escapes commas, quotes, and line breaks in CSV output', () => {
-    const csv = serializeLeadsToCsv([{ id: 'LD-1', business: 'Acme, "North"', owner: 'Amal', division: 'Studio', classification: 'Hot', stage: 'New lead', value: '₹1,000', followUp: 'Today' }])
+    const csv = serializeLeadsToCsv([
+      { id: 'LD-1', business: 'Acme, "North"', owner: 'Amal', division: 'Studio', classification: 'Hot', stage: 'New lead', value: '₹1,000', followUp: 'Today' },
+      { id: 'LD-2', business: '=HYPERLINK("https://evil.test")', owner: 'Amal', division: 'Studio', classification: 'Cold', stage: 'New lead', value: '₹500', followUp: 'Tomorrow' },
+    ])
+    expect(csv).toContain("'=HYPERLINK")
     expect(csv).toContain('"Acme, ""North"""')
-    expect(csv.split('\r\n')).toHaveLength(3)
+    expect(csv.split('\r\n')).toHaveLength(4)
     expect(parseLeadsFromCsv(csv)[0].business).toBe('Acme, "North"')
     expect(() => parseLeadsFromCsv('id,business')).toThrow('headers')
   })
