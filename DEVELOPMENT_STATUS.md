@@ -104,7 +104,7 @@
 
 ## Verification notes and remaining checks
 
-- Neon production migration verification is green: `npx prisma migrate deploy` applied through `0008_direct_passwords`, and `npx prisma migrate status` reports the database schema is up to date. Authenticated production provisioning remains required for end-to-end account testing.
+- Neon production migration verification is green: `npx prisma migrate deploy` applied through `0009_notification_related_lead`, and `npx prisma migrate status` reports the database schema is up to date. Authenticated production provisioning remains required for end-to-end account testing.
 - Direct authenticated `/api/leads` isolation is now verified for Studio and EdTech employees in the local seeded Playwright suite, alongside isolated PostgreSQL authorization tests and multi-role UI smoke coverage. Broader authenticated route coverage remains incomplete; the public authentication boundary smoke suite is verified.
 - The latest production alias has been manually verified for LeadAxis branding, password visibility, and generic invalid-credential handling; the public alias is not used for authenticated CI because no safe test credentials are configured there.
 - Production provisioning is now verified: the admin dashboard lists `admin` in Studio, `kris` in Studio, and `sach` in EdTech; administrator-selected passwords are used immediately, with voluntary password changes still available from Settings.
