@@ -144,6 +144,7 @@ export default function App({ user }: { user: CurrentUser }) {
   const [toast, setToast] = useState("");
   const [collapsed, setCollapsed] = useState(false);
   const [dark, setDark] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const [loading, setLoading] = useState(true);
   const [formError, setFormError] = useState("");
   const [newLeadName, setNewLeadName] = useState("");
@@ -575,9 +576,7 @@ export default function App({ user }: { user: CurrentUser }) {
           </button>
           <button
             className="side-link"
-            onClick={() =>
-              notify("Use the workspace guide for LeadAxis operating help")
-            }
+            onClick={() => setShowHelp(true)}
             aria-label="Help center"
             title={collapsed ? "Help center" : undefined}
           >
@@ -1401,6 +1400,26 @@ export default function App({ user }: { user: CurrentUser }) {
         <div className="toast">
           <span>✓</span>
           {toast}
+        </div>
+      )}
+      {showHelp && (
+        <div className="modal-backdrop" onClick={() => setShowHelp(false)}>
+          <section className="modal" onClick={(event) => event.stopPropagation()}>
+            <div className="modal-head">
+              <div>
+                <div className="eyebrow">LeadAxis workspace guide</div>
+                <h2>Quick help</h2>
+                <p>Use the workspace to capture, follow up, and close leads safely.</p>
+              </div>
+              <button type="button" className="icon-btn" onClick={() => setShowHelp(false)} aria-label="Close help">×</button>
+            </div>
+            <div className="detail-grid">
+              <section><h3>Add a lead</h3><p>Use Add new lead, provide at least one contact path, and choose Save, Save and add another, or Save and schedule.</p></section>
+              <section><h3>Work the queue</h3><p>Use Today’s focus and Calendar to complete, reschedule, cancel, or open the associated lead.</p></section>
+              <section><h3>Record contact</h3><p>Open a lead to record calls, WhatsApp, Instagram, email, comments, outcomes, and follow-up notes.</p></section>
+              <section><h3>Need access?</h3><p>Administrators manage users, divisions, settings, imports, targets, reports, and audit history from the Manage section.</p></section>
+            </div>
+          </section>
         </div>
       )}
     </div>

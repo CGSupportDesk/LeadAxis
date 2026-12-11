@@ -68,6 +68,7 @@
 - Attachment upload failures now run compensating Blob cleanup after a database error and return a controlled response, preventing orphaned private objects.
 - The primary lead modal now supports Save lead, Save and add another, and Save and schedule actions; the latter requires a follow-up date before submission.
 - Lead-table rows now expose authorized call, WhatsApp, email, and Instagram quick links when contact data exists; opening those links does not falsely record an interaction.
+- Help center is now an in-app Quick help panel with actionable guidance for lead entry, follow-ups, activity logging, and administrator operations instead of a toast-only placeholder.
 - Administrator duplicate review is now available with division-safe grouping by business, email, or normalized phone; transactional merge preserves activities, follow-ups, attachments, and audit history while archiving the duplicate.
 - Notifications now retain an optional related lead, are individually markable as read, and open the matching lead search when clicked; additive migration `0009_notification_related_lead` is applied in production.
 - Performance reports now export both filter-respecting CSV and Excel workbooks from the same authorized report scope.
