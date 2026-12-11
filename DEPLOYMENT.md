@@ -25,7 +25,7 @@ Production initialization must create only the two divisions and master data. Th
 
 - [ ] Production environment variables are configured in Vercel only.
 - [x] Prisma migrations apply to an isolated production database.
-- [x] Admin login and forced initial password change work in the isolated CI environment.
+- [x] Admin login and administrator-selected passwords work in the isolated CI environment.
 - [x] Studio and EdTech employee isolation is verified with direct API requests.
 - [x] Lead creation, follow-up scheduling, reminders, and audit events work in automated/local verification.
 - [ ] Preview deployments cannot modify production data.

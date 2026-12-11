@@ -77,7 +77,7 @@ model User {
   passwordHash          String
   role                  Role          @default(SALES_EXECUTIVE)
   status                AccountStatus @default(ACTIVE)
-  forcePasswordChange   Boolean       @default(true)
+  forcePasswordChange   Boolean       @default(false)
   lastLoginAt           DateTime?
   divisionId            String
   division              Division      @relation(fields: [divisionId], references: [id])
