@@ -63,16 +63,18 @@ test.describe('LeadAxis authenticated CRM smoke', () => {
 
     await page.getByRole('button', { name: 'Leads', exact: true }).click()
     await page.getByRole('button', { name: 'Add new lead', exact: true }).click()
-    await page.getByRole('textbox', { name: 'Business name' }).fill(`E2E Lead ${Date.now()}`)
+    const testLeadName = `E2E Lead ${Date.now()}`
+    await page.getByRole('textbox', { name: 'Business name' }).fill(testLeadName)
     await page.getByRole('textbox', { name: 'Owner name' }).fill('E2E Owner')
-    await page.getByRole('textbox', { name: 'Phone number' }).fill('+919999999999')
+    await page.getByRole('textbox', { name: 'Phone number' }).fill(`+919${Date.now()}`)
     const followUpDate = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString().slice(0, 10)
     await page.getByRole('textbox', { name: 'Next follow-up' }).fill(followUpDate)
     const leadForm = page.locator('form.modal')
     const saveLead = leadForm.getByRole('button', { name: 'Save lead', exact: true })
     await expect(saveLead).toBeVisible()
     await saveLead.click()
-    await expect(page.locator('.toast')).toContainText('Lead saved successfully')
+    await expect(leadForm).toHaveCount(0)
+    await expect(page.getByRole('button', { name: testLeadName, exact: true })).toBeVisible()
 
     await page.getByRole('button', { name: 'Pipeline' }).click()
     await expect(page.getByRole('heading', { name: 'Pipeline board' })).toBeVisible()
