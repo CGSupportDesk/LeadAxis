@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { put } from '@vercel/blob'
+import { del, put } from '@vercel/blob'
 import { getCurrentUser } from '../../../../../src/server/auth'
 import { prisma } from '../../../../../src/server/prisma'
 import { assertLeadAccess } from '../../../../../src/lib/authz'
@@ -22,13 +22,19 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!token) return NextResponse.json({ error: 'Private attachment storage is not configured' }, { status: 503 })
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-120)
   const pathname = `leadaxis/${lead.id}/${crypto.randomUUID()}-${safeName}`
-  const blob = await put(pathname, file, { access: 'private', token, addRandomSuffix: false, contentType: file.type })
-  const attachment = await prisma.$transaction(async tx => {
-    const created = await tx.attachment.create({ data: { pathname: blob.pathname, fileName: file.name, contentType: file.type, size: file.size, leadId: lead.id, createdById: user.id } })
-    await tx.auditLog.create({ data: { action: 'ATTACHMENT_ADDED', entityType: 'Lead', entityId: lead.id, after: { attachmentId: created.id, fileName: created.fileName }, userId: user.id } })
-    return created
-  })
-  return NextResponse.json({ attachment }, { status: 201 })
+  let blob: { pathname: string } | null = null
+  try {
+    blob = await put(pathname, file, { access: 'private', token, addRandomSuffix: false, contentType: file.type })
+    const attachment = await prisma.$transaction(async tx => {
+      const created = await tx.attachment.create({ data: { pathname: blob!.pathname, fileName: file.name, contentType: file.type, size: file.size, leadId: lead.id, createdById: user.id } })
+      await tx.auditLog.create({ data: { action: 'ATTACHMENT_ADDED', entityType: 'Lead', entityId: lead.id, after: { attachmentId: created.id, fileName: created.fileName }, userId: user.id } })
+      return created
+    })
+    return NextResponse.json({ attachment }, { status: 201 })
+  } catch {
+    if (blob) await del(blob.pathname, { token }).catch(() => undefined)
+    return NextResponse.json({ error: 'Unable to store attachment' }, { status: 502 })
+  }
 }
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
