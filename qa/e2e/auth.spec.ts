@@ -74,7 +74,7 @@ test.describe('LeadAxis authenticated CRM smoke', () => {
     await expect(saveLead).toBeVisible()
     await saveLead.click()
     await expect(leadForm).toHaveCount(0)
-    await expect(page.getByRole('button', { name: testLeadName, exact: true })).toBeVisible()
+    await expect(page.locator('button.lead-name-button').filter({ hasText: testLeadName })).toBeVisible()
 
     await page.getByRole('button', { name: 'Pipeline' }).click()
     await expect(page.getByRole('heading', { name: 'Pipeline board' })).toBeVisible()
