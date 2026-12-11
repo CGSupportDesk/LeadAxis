@@ -153,6 +153,7 @@ export default function App({ user }: { user: CurrentUser }) {
   const [newLeadOwnerId, setNewLeadOwnerId] = useState(user.id);
   const [leadSources, setLeadSources] = useState<string[]>([]);
   const [serviceInterests, setServiceInterests] = useState<string[]>([]);
+  const [contactChannels, setContactChannels] = useState<string[]>(['Call', 'WhatsApp', 'Instagram']);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
 
   const notify = (message: string) => {
@@ -248,9 +249,16 @@ export default function App({ user }: { user: CurrentUser }) {
             : [],
         );
         setServiceInterests(
-          Array.isArray(payload.settings?.serviceInterests)
-            ? payload.settings.serviceInterests
-            : [],
+          [...new Set([
+            ...(Array.isArray(payload.settings?.serviceInterests) ? payload.settings.serviceInterests : []),
+            ...(Array.isArray(payload.settings?.services) ? payload.settings.services : []),
+            ...(Array.isArray(payload.settings?.courses) ? payload.settings.courses : []),
+          ])],
+        );
+        setContactChannels(
+          Array.isArray(payload.settings?.contactChannels)
+            ? payload.settings.contactChannels
+            : ['Call', 'WhatsApp', 'Instagram'],
         );
       })
       .catch((error) =>
@@ -1253,11 +1261,9 @@ export default function App({ user }: { user: CurrentUser }) {
               <label className="wide">
                 Contact done through
                 <div className="segmented multi-select">
-                  {[
-                    ["CALL", "Call"],
-                    ["WHATSAPP", "WhatsApp"],
-                    ["INSTAGRAM", "Instagram"],
-                  ].map(([value, label]) => (
+                  {contactChannels.map((label) => {
+                    const value = label.toUpperCase().replace(/\s+/g, "_");
+                    return (
                     <button
                       type="button"
                       key={value}
@@ -1274,7 +1280,8 @@ export default function App({ user }: { user: CurrentUser }) {
                     >
                       {label}
                     </button>
-                  ))}
+                    );
+                  })}
                 </div>
               </label>
               <label className="wide">

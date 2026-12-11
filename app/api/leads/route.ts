@@ -14,7 +14,7 @@ const leadSchema = z.object({
   email: z.string().trim().email().optional().or(z.literal('')),
   ownerName: z.string().trim().min(1).max(160),
   classification: z.enum(['HOT', 'COLD']).default('COLD'),
-  contactChannels: z.array(z.enum(['CALL', 'WHATSAPP', 'INSTAGRAM', 'EMAIL'])).default([]),
+  contactChannels: z.array(z.string().trim().min(1).max(80)).max(20).default([]),
   comments: z.string().trim().max(5000).optional().or(z.literal('')),
   nextFollowUpAt: z.string().datetime().optional().or(z.literal('')),
   divisionId: z.string().trim().min(1).optional(),
