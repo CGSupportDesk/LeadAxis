@@ -12,6 +12,9 @@ const updateSchema = z.object({
   phone: z.string().trim().max(40).nullable().optional(),
   email: z.string().trim().email().nullable().optional(),
   leadLink: z.string().trim().url().nullable().optional(),
+  source: z.string().trim().max(240).nullable().optional(),
+  serviceInterest: z.string().trim().max(240).nullable().optional(),
+  estimatedValue: z.number().nonnegative().nullable().optional(),
   classification: z.enum(['HOT', 'COLD']).optional(),
   stage: z.enum(['NEW_LEAD', 'CONTACTED', 'FOLLOW_UP', 'INTERESTED', 'PROPOSAL_SENT', 'NEGOTIATION', 'CONVERTED', 'LOST']).optional(),
   convertedValue: z.number().nonnegative().optional(),
@@ -47,6 +50,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (input.phone !== undefined) data.phone = input.phone
     if (input.email !== undefined) data.email = input.email
     if (input.leadLink !== undefined) data.leadLink = input.leadLink
+    if (input.source !== undefined) data.source = input.source
+    if (input.serviceInterest !== undefined) data.serviceInterest = input.serviceInterest
+    if (input.estimatedValue !== undefined) data.estimatedValue = input.estimatedValue
     if (input.classification !== undefined) data.classification = input.classification as LeadClassification
     if (input.nextFollowUpAt !== undefined) data.nextFollowUpAt = input.nextFollowUpAt ? new Date(input.nextFollowUpAt) : null
     if (input.archived !== undefined) data.archivedAt = input.archived ? new Date() : null
