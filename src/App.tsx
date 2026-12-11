@@ -640,7 +640,14 @@ export default function App({ user }: { user: CurrentUser }) {
             <SettingsView user={user} notify={notify} />
           </div>
           <div style={{ display: active === "Calendar" ? "block" : "none" }}>
-            <CalendarView notify={notify} />
+            <CalendarView
+              notify={notify}
+              onOpenLead={(reference) => {
+                setQuery(reference);
+                setLeadPage(1);
+                setActive("Leads");
+              }}
+            />
           </div>
           <div
             style={{
