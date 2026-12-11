@@ -109,10 +109,11 @@
 - GitHub Actions run 86 (`48697304327`) for commit `6c86649` completed successfully with unit tests, PostgreSQL integration tests, typecheck, lint, production build, and the full local Playwright smoke suite; the optional public smoke step was skipped because no isolated public target is configured.
 - The current follow-up consistency fixes are on `main` (`051749d`): lead creation/import creates owner-assigned pending follow-ups, follow-up completion/rescheduling synchronizes the lead’s next date, and closed follow-ups cannot be updated again.
 - The latest public Playwright authentication run completed with 5 passing boundary tests; the 3 authenticated mutation/isolation cases remain intentionally skipped because no isolated public credentials are configured.
+- GitHub Actions run 154 (`48898250620`) for commit `93fe838` completed successfully with isolated PostgreSQL integration, typecheck, lint, production build, and the authenticated Playwright smoke through lead creation, Pipeline, Calendar Agenda, Team performance, and logout.
 
 ## Remaining work
 
-- Add API integration tests against an isolated Neon test database and authenticated e2e coverage for each role and major CRM flow.
+- Broader authenticated API coverage for every route and a separately isolated Neon preview/test database still require dedicated infrastructure verification.
 - Larger-file processing beyond the bounded 1,000-row import limit remains future work; import preview, batch history, and safe archive-based rollback are now implemented.
 
 ## Verification notes and remaining checks
@@ -125,6 +126,7 @@
 - A live temporary-lead smoke also verified the main mutation chain: contact normalization on edit, interaction logging, follow-up scheduling, follow-up completion, and archive cleanup all succeeded against the production API.
 - The earlier local Blob round-trip was rejected because the workspace token did not match the store; the production round-trip is now the authoritative verification.
 - Vercel production environment configuration: Neon connection, `DIRECT_URL`, `SESSION_SECRET`, `CRON_SECRET`, and Blob variables are configured; end-to-end cron execution remains unverified.
+- Preview database isolation is not yet proven: the current Vercel environment configuration must be reviewed against a separate Neon branch/database before preview deployments can be considered safe for production data.
 - A live `GET /api/cron/reminders` invocation with the workspace-configured cron secret returned `401 Unauthorized`; the live secret/deployment pairing requires external configuration review.
 - Browser verification against `https://leadaxis369.vercel.app` now reaches the current LeadAxis CRM login shell, and `https://leadaxis369.vercel.app/api/health` reports `{ ok: true, app: "LeadAxis", database: "reachable" }`.
 - Live authenticated smoke verification now succeeds for `admin` (ADMIN/Studio), `kris` (SALES_EXECUTIVE/Studio), and `sach` (SALES_EXECUTIVE/EdTech); each session reached `/api/auth/me`, logout revoked the session, and sales users received 403 from `/api/users` while lead listing remained authorized.
