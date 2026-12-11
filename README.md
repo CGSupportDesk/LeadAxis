@@ -31,6 +31,8 @@ npm run db:seed
 npm run admin:create
 ```
 
+To create an additional employee from an operator workstation connected to the intended database, run `npm run user:create`. The command is interactive, refuses duplicate usernames, hashes the password with Argon2id, and never exposes a public setup endpoint. Use the deployed production environment only after pulling its server-only variables securely.
+
 `npm run db:seed` creates only the Studio and EdTech master data by default. Set `SEED_DEMO_DATA=1` only for fictional development data.
 
 ## Verification
