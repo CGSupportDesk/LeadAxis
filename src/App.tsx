@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronRight,
   CircleHelp,
+  Copy,
   Clock3,
   Filter,
   LayoutDashboard,
@@ -29,6 +30,7 @@ import CalendarView from "./CalendarView";
 import ReportsView from "./ReportsView";
 import NotificationsView from "./NotificationsView";
 import AuditView from "./AuditView";
+import DuplicateReviewView from "./DuplicateReviewView";
 import PipelineView from "./PipelineView";
 import SettingsView from "./SettingsView";
 import type { CurrentUser } from "./server/auth";
@@ -104,6 +106,7 @@ const adminNav = [
   { label: "Reports", icon: ListFilter },
   { label: "Users", icon: Users },
   { label: "Audit log", icon: ShieldCheck },
+  { label: "Duplicates", icon: Copy },
 ];
 
 export default function App({ user }: { user: CurrentUser }) {
@@ -657,6 +660,9 @@ export default function App({ user }: { user: CurrentUser }) {
           <div style={{ display: active === "Audit log" ? "block" : "none" }}>
             <AuditView notify={notify} />
           </div>
+          <div style={{ display: active === "Duplicates" ? "block" : "none" }}>
+            <DuplicateReviewView notify={notify} />
+          </div>
           <div
             style={{
               display:
@@ -668,6 +674,7 @@ export default function App({ user }: { user: CurrentUser }) {
                 active === "Team performance" ||
                 active === "Notifications" ||
                 active === "Audit log"
+                || active === "Duplicates"
                   ? "none"
                   : "block",
             }}

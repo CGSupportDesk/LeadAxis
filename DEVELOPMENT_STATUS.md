@@ -61,6 +61,7 @@
 - Active message templates are now available inside lead interaction forms, filtered by channel, with `{{businessName}}`, `{{phone}}`, and `{{email}}` substitutions before recording the activity.
 - Lead detail now exposes an optimistic-version-protected edit form for business name, contact details, link, source, service interest, and estimated value.
 - Lead detail now provides complete, reschedule, and cancel actions for the earliest pending follow-up, keeping the calendar and lead record synchronized through the same transactional API.
+- Administrator duplicate review is now available with division-safe grouping by business, email, or normalized phone; transactional merge preserves activities, follow-ups, attachments, and audit history while archiving the duplicate.
 - Dashboard “Today’s focus” actions now complete the corresponding persisted follow-up through `PATCH /api/follow-ups/:id` and refresh the live queue; the calendar shortcut is also actionable.
 - Lead creation and import now create assigned pending follow-up records whenever a future follow-up date is entered; completion and rescheduling keep `Lead.nextFollowUpAt`, dashboard counts, notifications, and activity history synchronized.
 - Follow-up ownership is assigned to the lead owner even when an administrator creates or schedules the follow-up, so employee dashboards and reminders receive the correct records.
