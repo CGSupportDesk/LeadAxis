@@ -86,7 +86,7 @@
 
 ## In progress
 
-- Complete the remaining dashboard workflows: richer calendar/report interactions and employee profile fields beyond the current edit form. Workspace master data now supports sources, channels, services, courses, outcomes, lost reasons, and tags.
+- Complete the remaining dashboard workflows: richer report interactions and employee profile fields beyond the current edit form. The follow-up calendar now supports Month, Week, and Agenda views; workspace master data supports sources, channels, services, courses, outcomes, lost reasons, and tags.
 - Add API integration tests against an isolated Neon test database and authenticated e2e coverage for each role and major CRM flow.
 - Larger-file processing beyond the bounded 1,000-row import limit remains future work; import preview, batch history, and safe archive-based rollback are now implemented.
 
