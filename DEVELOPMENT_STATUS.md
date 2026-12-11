@@ -102,6 +102,7 @@
 - The opt-in authenticated Playwright smoke now covers login, lead creation, pipeline/calendar navigation, and logout when `E2E_USERNAME`/`E2E_PASSWORD` are supplied for an isolated deployment.
 - The scheduled reminder helper is covered by unit tests for exact bearer authorization and stable daily deduplication; live Vercel cron execution still depends on deployment verification.
 - The production cron contract is `/api/cron/reminders` at 03:00 UTC (08:30 IST), with `/api/cron/follow-ups` retained as a compatibility route; follow-up rescheduling now preserves the prior record and writes a replacement plus activity metadata transactionally.
+- The scheduled reminder route now performs the protected, deduplicated notification scan at `/api/cron/reminders`; the compatibility route delegates to the same implementation instead of exposing the calendar query handler.
 - The GitHub Actions browser job is opt-in through the `LEADAXIS_E2E_BASE_URL` repository variable; the current Vercel alias is manually verified, while public CI remains opt-in until an isolated target is configured.
 - `vercel.json` now uses the unified verification build and LeadAxis-specific security headers without legacy external media or form endpoints.
 - Vercel confirms the intended `leadaxis369` project is connected to `CGSupportDesk/LeadAxis` on `main`, with a Neon resource named `leadaxis-db` attached and production connection variables present.
