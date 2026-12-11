@@ -35,6 +35,6 @@ Production initialization must create only the two divisions and master data. Th
 
 ## Current status
 
-The intended Vercel project is `leadaxis369`, connected to `CGSupportDesk/LeadAxis` with `main` as its production branch. Vercel lists a Neon resource named `leadaxis-db` attached to that project. Production environment variables include the Neon connection values, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET`; the database migrations are applied and current.
+The intended Vercel project is `leadaxis369`, connected to `CGSupportDesk/LeadAxis` with `main` as its production branch. Vercel lists a Neon resource named `leadaxis-db` attached to that project. Production environment variables include the Neon connection values, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET`; the database migrations through `0008_direct_passwords` are applied and current.
 
 Vercel now reports a Ready production deployment for `leadaxis369` using `vercel.json` (`npm run verify`, Next.js framework) with aliases including `https://leadaxis369.vercel.app`. Browser verification confirmed LeadAxis branding, the login boundary, generic invalid-credential handling, password visibility controls, and `GET /api/health` returning a reachable Neon database. The private `leadaxis-files` Blob store is configured and Vercel has injected its Blob variables for Production and Preview. An authenticated production attachment upload and live cron invocation remain unverified.
