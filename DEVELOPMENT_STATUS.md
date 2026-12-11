@@ -49,7 +49,7 @@
 - Persistent Kanban pipeline board is implemented with drag-and-drop and stage validation through the transactional lead API.
 - User-scoped saved lead filters are persisted in PostgreSQL and exposed through a protected API with create, apply, and delete controls.
 - Strict Excel (`.xlsx`/`.xls`) lead import is implemented alongside CSV with the same template validation, row limits, authorization, and transactional persistence.
-- Administrator-only import preview and CSV template endpoints now support write-free validation before the existing confirmed import transaction.
+- Administrator-only import preview and CSV template endpoints now support write-free validation before the existing confirmed import transaction, including division-safe duplicate detection (business, email, or normalized phone), classification, and pipeline-stage checks; the write route repeats those checks server-side.
 - Import history is visible in administrator settings; completed batches can be safely rolled back by archiving their leads, with audit records for both actions.
 - Administrator-managed, division-scoped message templates are persisted in PostgreSQL with protected CRUD APIs, audit events, and a functional settings screen.
 - Administrator workspace settings are persisted in PostgreSQL with validated organization, timezone, currency, date-format, working-day, reminder, and notification preferences.

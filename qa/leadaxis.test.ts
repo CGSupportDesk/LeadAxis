@@ -9,7 +9,7 @@ import * as XLSX from 'xlsx'
 import { validatePassword } from '../src/lib/password-policy'
 import { readServerEnv } from '../src/lib/env'
 import { businessDateKey, endOfBusinessDayUtc, followUpNotificationDedupeKey, isAuthorizedCronRequest, startOfBusinessDayUtc } from '../src/lib/cron'
-import { buildDuplicateLeadWhere } from '../src/lib/lead-duplicates'
+import { buildDuplicateLeadWhere, duplicateLeadKey, duplicateLeadKeys } from '../src/lib/lead-duplicates'
 import { middleware } from '../middleware'
 import { NextRequest } from 'next/server'
 
@@ -133,6 +133,8 @@ describe('LeadAxis duplicate lead detection', () => {
   it('matches active leads within the same division by business, email, or normalized phone', () => {
     expect(buildDuplicateLeadWhere('studio', { businessName: 'Acme Studio', email: 'hello@acme.test', phone: '+919876543210' })).toEqual({ divisionId: 'studio', archivedAt: null, OR: [{ businessName: { equals: 'Acme Studio', mode: 'insensitive' } }, { email: 'hello@acme.test' }, { phone: '+919876543210' }] })
     expect(buildDuplicateLeadWhere('edtech', { businessName: 'North Academy' }).OR).toHaveLength(1)
+    expect(duplicateLeadKey('studio', { businessName: ' Acme ', email: 'HELLO@ACME.TEST', phone: '+91 9876543210' })).toBe('studio|acme|hello@acme.test|+919876543210')
+    expect(duplicateLeadKeys('studio', { businessName: 'Acme Studio', email: 'hello@acme.test', phone: '+91 9876543210' })).toEqual(['studio|business|acme studio', 'studio|email|hello@acme.test', 'studio|phone|+919876543210'])
   })
 })
 
