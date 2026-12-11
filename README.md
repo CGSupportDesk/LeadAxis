@@ -7,7 +7,7 @@ LeadAxis is an internal sales and lead-management workspace for the Studio and E
 The repository is a Next.js App Router application with a responsive dashboard and server-side route handlers. Implemented slices include:
 
 - LeadAxis branding, responsive dashboard, light/dark mode, search, filters, and empty states.
-- Argon2id login verification, HTTP-only database-backed sessions, persistent login-attempt throttling, forced password changes, administrator resets, and logout.
+- Argon2id login verification, HTTP-only database-backed sessions, persistent login-attempt throttling, administrator-selected passwords, administrator resets, and logout.
 - Prisma PostgreSQL schema plus the initial migration for divisions, users, leads, activities, follow-ups, targets, notifications, audit logs, and login attempts.
 - Server-side lead ownership/division authorization, optimistic version checks, transactional activity/audit writes, and follow-up scheduling/completion.
 - Administrator employee creation, account status controls, and last-active-administrator protection.

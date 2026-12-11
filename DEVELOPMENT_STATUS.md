@@ -33,7 +33,7 @@
 - Password handling accepts any non-empty value (up to 256 characters) and is covered by Vitest; passwords remain Argon2id-hashed server-side.
 - Server-only environment validation is implemented in `src/lib/env.ts` and covered by Vitest.
 - Next App Router login gate and route handlers are implemented under `app/api`.
-- Argon2id login, forced password changes, administrator resets, session revocation, persistent login-attempt records, and last-active-admin protection are implemented.
+- Argon2id login, administrator-selected passwords, administrator resets, session revocation, persistent login-attempt records, and last-active-admin protection are implemented.
 - Lead list/create/detail/update routes enforce server-side owner and division scope and write transactional audit/activity records.
 - Follow-up schedule/complete routes and an authorized, deduplicated `/api/cron/follow-ups` reminder job are implemented.
 - Audit log, notification, sales target, and private Vercel Blob attachment route handlers are implemented with authorization and no-store responses.
@@ -58,6 +58,9 @@
 - The installable mobile shell now registers a minimal service worker; authenticated API responses are explicitly excluded from caching.
 - Follow-up calendar/action-center, performance reports with CSV export, notifications, audit-log UI, and role-aware navigation are implemented.
 - Dashboard “Today’s focus” actions now complete the corresponding persisted follow-up through `PATCH /api/follow-ups/:id` and refresh the live queue; the calendar shortcut is also actionable.
+- Lead creation and import now create assigned pending follow-up records whenever a future follow-up date is entered; completion and rescheduling keep `Lead.nextFollowUpAt`, dashboard counts, notifications, and activity history synchronized.
+- Follow-up ownership is assigned to the lead owner even when an administrator creates or schedules the follow-up, so employee dashboards and reminders receive the correct records.
+- Lead detail stage changes now collect required lost reasons and optional converted values before submitting the server-validated transition.
 - The dashboard lead table now uses server-side search, division/classification/stage filters, 25-row pagination, total counts, and real previous/next controls; dashboard metrics load from the authorized summary endpoint rather than the current page.
 - The primary lead entry form now exposes and validates the required Owner name field alongside the other original lead-entry fields.
 - Lead search now also matches lead links, websites, and exact tag values through the authorized server-side query.

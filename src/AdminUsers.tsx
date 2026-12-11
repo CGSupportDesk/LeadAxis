@@ -61,7 +61,7 @@ export default function AdminUsers({ notify }: { notify: (message: string) => vo
   }
 
   async function resetPassword(user: ManagedUser) {
-    const nextPassword = window.prompt(`Enter a new temporary password for ${user.username}. Any non-empty value is accepted.`)
+    const nextPassword = window.prompt(`Enter a new password for ${user.username}. Any non-empty value is accepted.`)
     if (!nextPassword) return
     const response = await fetch(`/api/users/${user.id}/password`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: nextPassword }) })
     const payload = await response.json().catch(() => ({})); if (!response.ok) { notify(payload.error ?? 'Unable to reset password'); return }
