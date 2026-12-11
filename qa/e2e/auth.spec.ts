@@ -69,7 +69,7 @@ test.describe('LeadAxis authenticated CRM smoke', () => {
     const followUpDate = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString().slice(0, 10)
     await page.getByRole('textbox', { name: 'Next follow-up' }).fill(followUpDate)
     const leadForm = page.locator('form.modal')
-    const saveLead = leadForm.locator('button[type="submit"]')
+    const saveLead = leadForm.getByRole('button', { name: 'Save lead', exact: true })
     await expect(saveLead).toBeVisible()
     await saveLead.click()
     await expect(page.locator('.toast')).toContainText('Lead saved successfully')
