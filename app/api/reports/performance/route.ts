@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
       prisma.lead.count({ where: { ...scope, classification: 'HOT' } }),
       prisma.lead.count({ where: { ...scope, stage: 'CONVERTED' } }),
       prisma.lead.aggregate({ where: { ...scope, stage: 'CONVERTED' }, _sum: { convertedValue: true } }),
-      prisma.followUp.count({ where: { userId: user.id, status: 'PENDING', scheduledAt: { gte: from, lte: to } } }),
+      prisma.followUp.count({ where: { userId: user.id, status: 'PENDING', lead: { archivedAt: null, stage: { notIn: ['CONVERTED', 'LOST'] } }, scheduledAt: { gte: from, lte: to } } }),
     ])
     return { user: { id: user.id, employeeId: user.employeeId, name: user.name, division: user.division.name }, leads, hot, converted, conversionRate: leads ? Math.round(converted / leads * 1000) / 10 : 0, revenue: revenue._sum.convertedValue?.toString() ?? '0', followUpsDue }
   }))

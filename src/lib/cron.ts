@@ -14,6 +14,10 @@ export function endOfBusinessDayUtc(now: Date): Date {
   return new Date(Date.UTC(businessTime.getUTCFullYear(), businessTime.getUTCMonth(), businessTime.getUTCDate(), 23, 59, 59, 999) - BUSINESS_TIMEZONE_OFFSET_MINUTES * 60_000)
 }
 
+export function startOfBusinessDayUtc(now: Date): Date {
+  return new Date(endOfBusinessDayUtc(now).getTime() - 24 * 60 * 60 * 1000 + 1)
+}
+
 export function followUpNotificationDedupeKey(followUpId: string, scheduledAt: Date): string {
   return `follow-up:${followUpId}:${businessDateKey(scheduledAt)}`
 }
