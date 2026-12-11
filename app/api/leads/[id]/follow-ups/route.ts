@@ -18,7 +18,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!lead) return NextResponse.json({ error: 'Lead not found' }, { status: 404 })
     assertLeadAccess(user, lead)
     const followUp = await prisma.$transaction(async tx => {
-      const result = await tx.followUp.create({ data: { leadId: id, userId: user.id, scheduledAt, note: input.note || null } })
+      const result = await tx.followUp.create({ data: { leadId: id, userId: lead.ownerId, scheduledAt, note: input.note || null } })
       await tx.lead.update({ where: { id }, data: { nextFollowUpAt: scheduledAt, version: { increment: 1 }, updatedById: user.id } })
       await tx.activity.create({ data: { type: 'FOLLOW_UP_SCHEDULED', body: input.note?.trim() || `Follow-up scheduled for ${scheduledAt.toISOString()}`, leadId: id, userId: user.id, metadata: { followUpId: result.id } } })
       return result

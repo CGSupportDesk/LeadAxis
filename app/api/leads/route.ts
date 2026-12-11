@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
       const lead = await tx.lead.create({ data: { reference: `LD-${Date.now().toString(36).toUpperCase()}`, businessName: validation.normalized.businessName, leadLink: validation.normalized.leadLink || null, phone: validation.normalized.phone || null, email: validation.normalized.email || null, ownerName: input.ownerName || null, classification: input.classification, contactChannels: input.contactChannels, nextFollowUpAt: input.nextFollowUpAt ? new Date(input.nextFollowUpAt) : null, source: input.source || null, serviceInterest: input.serviceInterest || null, estimatedValue: input.estimatedValue, divisionId, ownerId, createdById: user.id, updatedById: user.id } })
       if (input.comments) await tx.activity.create({ data: { type: 'COMMENT', body: input.comments, leadId: lead.id, userId: user.id } })
       if (input.nextFollowUpAt) {
-        const followUp = await tx.followUp.create({ data: { scheduledAt: new Date(input.nextFollowUpAt), note: input.comments || null, leadId: lead.id, userId: user.id } })
+        const followUp = await tx.followUp.create({ data: { scheduledAt: new Date(input.nextFollowUpAt), note: input.comments || null, leadId: lead.id, userId: ownerId } })
         await tx.activity.create({ data: { type: 'FOLLOW_UP_SCHEDULED', body: `Follow-up scheduled for ${followUp.scheduledAt.toISOString()}`, leadId: lead.id, userId: user.id, metadata: { followUpId: followUp.id } } })
       }
       await tx.auditLog.create({ data: { action: 'LEAD_CREATED', entityType: 'Lead', entityId: lead.id, after: { reference: lead.reference, divisionId, ownerId }, userId: user.id } })

@@ -21,7 +21,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       const followUp = await tx.followUp.update({ where: { id }, data: { status: input.status, completedAt: input.status === 'COMPLETED' ? new Date() : null, note: input.note ?? existing.note } })
       let replacement = null
       if (input.rescheduleAt) replacement = await tx.followUp.create({ data: { scheduledAt: new Date(input.rescheduleAt), note: input.note ?? existing.note, leadId: existing.leadId, userId: existing.userId } })
-      await tx.activity.create({ data: { type: 'FOLLOW_UP_COMPLETED', body: input.rescheduleAt ? (input.note?.trim() || 'Follow-up rescheduled') : (input.note?.trim() || `Follow-up ${input.status.toLowerCase()}`), leadId: existing.leadId, userId: user.id, metadata: { followUpId: id, replacementFollowUpId: replacement?.id ?? null, status: input.rescheduleAt ? 'RESCHEDULED' : input.status, rescheduledAt: input.rescheduleAt ?? null } } })
+      const nextFollowUp = replacement ?? await tx.followUp.findFirst({ where: { leadId: existing.leadId, status: 'PENDING', id: { not: id } }, orderBy: { scheduledAt: 'asc' } })
+      await tx.lead.update({ where: { id: existing.leadId }, data: { nextFollowUpAt: nextFollowUp?.scheduledAt ?? null, version: { increment: 1 }, updatedById: user.id } })
+      await tx.activity.create({ data: { type: input.rescheduleAt ? 'FOLLOW_UP_SCHEDULED' : 'FOLLOW_UP_COMPLETED', body: input.rescheduleAt ? (input.note?.trim() || 'Follow-up rescheduled') : (input.note?.trim() || `Follow-up ${input.status.toLowerCase()}`), leadId: existing.leadId, userId: user.id, metadata: { followUpId: id, replacementFollowUpId: replacement?.id ?? null, status: input.rescheduleAt ? 'RESCHEDULED' : input.status, rescheduledAt: input.rescheduleAt ?? null } } })
       return { followUp, replacement }
     })
     return NextResponse.json({ followUp: updated })
