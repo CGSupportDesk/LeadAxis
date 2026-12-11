@@ -4,6 +4,8 @@
 
 Create the first administrator through the controlled `admin:create` command after applying production migrations. Never add administrator credentials to source control or a public setup route.
 
+Create additional administrators or division employees through the controlled `user:create` command. It prompts for the username, name, password, role, and division, refuses duplicate usernames, and keeps credentials out of source control.
+
 ## Team management
 
 Administrators can create employees, choose usernames, assign Studio or EdTech, set targets, reset passwords, and activate or deactivate accounts. Keep historical employee records; do not delete users referenced by leads or audit logs.

@@ -85,15 +85,14 @@
 - Vercel confirms the intended `leadaxis369` project is connected to `CGSupportDesk/LeadAxis` on `main`, with a Neon resource named `leadaxis-db` attached and production connection variables present.
 - GitHub Actions run 86 (`48697304327`) for commit `6c86649` completed successfully with unit tests, PostgreSQL integration tests, typecheck, lint, production build, and the full local Playwright smoke suite; the optional public smoke step was skipped because no isolated public target is configured.
 
-## In progress
+## Remaining work
 
-- Complete the remaining dashboard workflows: richer report interactions and employee profile fields beyond the current edit form. The follow-up calendar now supports Month, Week, and Agenda views; workspace master data supports sources, channels, services, courses, outcomes, lost reasons, and tags.
 - Add API integration tests against an isolated Neon test database and authenticated e2e coverage for each role and major CRM flow.
 - Larger-file processing beyond the bounded 1,000-row import limit remains future work; import preview, batch history, and safe archive-based rollback are now implemented.
 
-## Not yet verified
+## Verification notes and remaining checks
 
-- Neon production migration verification is green: `npx prisma migrate deploy` applied `0005_app_settings`, `0006_joining_date`, and `0007_import_batches`; `npx prisma migrate status` reports the database schema is up to date.
+- Neon production migration verification is green: `npx prisma migrate deploy` applied `0005_app_settings`, `0006_joining_date`, and `0007_import_batches`; `npx prisma migrate status` reports the database schema is up to date. Authenticated production provisioning remains required for end-to-end account testing.
 - Direct authenticated `/api/leads` isolation is now verified for Studio and EdTech employees in the local seeded Playwright suite, alongside isolated PostgreSQL authorization tests and multi-role UI smoke coverage. Broader authenticated route coverage remains incomplete; the public authentication boundary smoke suite is verified.
 - The latest production alias has been manually verified for LeadAxis branding, password visibility, and generic invalid-credential handling; the public alias is not used for authenticated CI because no safe test credentials are configured there.
 - Authenticated production Blob upload/download/delete behavior remains unverified; the private `leadaxis-files` store and its Vercel Blob variables are now configured for Production and Preview, and the production app has been redeployed with those settings.

@@ -32,4 +32,4 @@ Production and preview databases must remain isolated. Credentials and bootstrap
 
 ## Verification boundaries
 
-Local verification covers typecheck, lint, production build, unit tests, and isolated PostgreSQL integration tests in CI. Authenticated browser tests are opt-in because they require an isolated deployment and test account. Public Vercel deployment verification is currently blocked by the provider's build-rate-limit status and is therefore not represented as production-ready.
+Local verification covers typecheck, lint, production build, unit tests, and isolated PostgreSQL integration tests in CI. Authenticated browser tests are opt-in because they require an isolated deployment and test account. The public Vercel alias has been verified for the LeadAxis login boundary and database health; authenticated production behavior still requires a provisioned test account.
