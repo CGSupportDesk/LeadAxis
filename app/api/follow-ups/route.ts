@@ -9,6 +9,6 @@ export async function GET(request: NextRequest) {
   const url = new URL(request.url)
   const from = url.searchParams.get('from') ? new Date(url.searchParams.get('from')!) : null
   const to = url.searchParams.get('to') ? new Date(url.searchParams.get('to')!) : null
-  const followUps = await prisma.followUp.findMany({ where: { status: 'PENDING', lead: leadVisibilityWhere(user), ...(from || to ? { scheduledAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } } : {}) }, include: { lead: { select: { id: true, reference: true, businessName: true, classification: true, stage: true, ownerName: true, division: { select: { name: true } } } } }, orderBy: { scheduledAt: 'asc' }, take: 200 })
+  const followUps = await prisma.followUp.findMany({ where: { status: 'PENDING', lead: { ...leadVisibilityWhere(user), archivedAt: null, stage: { notIn: ['CONVERTED', 'LOST'] } }, ...(from || to ? { scheduledAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } } : {}) }, include: { lead: { select: { id: true, reference: true, businessName: true, classification: true, stage: true, ownerName: true, division: { select: { name: true } } } } }, orderBy: { scheduledAt: 'asc' }, take: 200 })
   return NextResponse.json({ followUps }, { headers: { 'Cache-Control': 'private, no-store' } })
 }

@@ -17,6 +17,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const lead = await prisma.lead.findUnique({ where: { id } })
     if (!lead) return NextResponse.json({ error: 'Lead not found' }, { status: 404 })
     assertLeadAccess(user, lead)
+    if (lead.archivedAt || lead.stage === 'CONVERTED' || lead.stage === 'LOST') return NextResponse.json({ error: 'Closed leads cannot receive new follow-ups' }, { status: 409 })
     const followUp = await prisma.$transaction(async tx => {
       const result = await tx.followUp.create({ data: { leadId: id, userId: lead.ownerId, scheduledAt, note: input.note || null } })
       await tx.lead.update({ where: { id }, data: { nextFollowUpAt: scheduledAt, version: { increment: 1 }, updatedById: user.id } })
