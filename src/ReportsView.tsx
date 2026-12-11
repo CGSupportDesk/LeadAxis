@@ -117,7 +117,7 @@ export default function ReportsView({
     }
     void load();
   }
-  function exportReport(format: "csv" | "xlsx" = "csv") {
+  function exportReport(format: "csv" | "xlsx" | "pdf" = "csv") {
     if (from > to) {
       notify("Report start date must be before the end date");
       return;
@@ -189,6 +189,9 @@ export default function ReportsView({
           </button>
           <button className="button secondary" onClick={() => exportReport("xlsx")}>
             Export Excel
+          </button>
+          <button className="button secondary" onClick={() => exportReport("pdf")}>
+            Export PDF
           </button>
         </div>
       </div>

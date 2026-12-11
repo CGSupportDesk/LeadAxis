@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import * as XLSX from 'xlsx'
 import { getCurrentUser } from '../../../../../src/server/auth'
 import { prisma } from '../../../../../src/server/prisma'
@@ -20,6 +21,25 @@ export async function GET(request: NextRequest) {
     return [user.employeeId, user.name, user.division.name, leads, hot, converted, leads ? Math.round(converted / leads * 1000) / 10 : 0, revenue._sum.convertedValue?.toString() ?? '0', followUpsDue]
   }))
   const headers = ['employeeId', 'employeeName', 'division', 'leads', 'hotLeads', 'converted', 'conversionRate', 'revenue', 'pendingFollowUps']
+  if (url.searchParams.get('format') === 'pdf') {
+    const pdf = await PDFDocument.create()
+    const regular = await pdf.embedFont(StandardFonts.Helvetica)
+    const bold = await pdf.embedFont(StandardFonts.HelveticaBold)
+    let page = pdf.addPage([612, 792])
+    let y = 750
+    const addPage = () => { page = pdf.addPage([612, 792]); y = 750 }
+    page.drawText('LeadAxis performance report', { x: 42, y, size: 16, font: bold, color: rgb(0.1, 0.12, 0.2) }); y -= 24
+    page.drawText(`${from.toISOString().slice(0, 10)} to ${to.toISOString().slice(0, 10)}`, { x: 42, y, size: 9, font: regular, color: rgb(0.35, 0.38, 0.45) }); y -= 24
+    page.drawText('Employee                         Division       Leads  Converted  Revenue       Pending', { x: 42, y, size: 8, font: bold }); y -= 14
+    for (const row of rows) {
+      if (y < 42) { addPage(); page.drawText('Employee                         Division       Leads  Converted  Revenue       Pending', { x: 42, y, size: 8, font: bold }); y -= 14 }
+      const line = `${String(row[1]).slice(0, 28).padEnd(31)}${String(row[2]).slice(0, 14).padEnd(16)}${String(row[3]).padStart(5)}${String(row[5]).padStart(11)}  ₹${String(row[7]).padStart(10)}${String(row[8]).padStart(10)}`
+      page.drawText(line.slice(0, 110), { x: 42, y, size: 7.5, font: regular }); y -= 13
+    }
+    const output = await pdf.save()
+    const body = output.buffer.slice(output.byteOffset, output.byteOffset + output.byteLength) as ArrayBuffer
+    return new NextResponse(body, { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="leadaxis-performance-${from.toISOString().slice(0, 10)}-${to.toISOString().slice(0, 10)}.pdf"`, 'Cache-Control': 'private, no-store' } })
+  }
   if (url.searchParams.get('format') === 'xlsx') {
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([headers, ...rows]), 'Performance')
