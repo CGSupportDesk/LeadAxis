@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getCurrentUser } from '../../../../src/server/auth'
 import { prisma } from '../../../../src/server/prisma'
 import { parseLeadsFromCsv, parseLeadsFromSpreadsheet } from '../../../../src/lib/csv'
-import { validateLeadInput } from '../../../../src/lib/lead-validation'
+import { parseLeadValue, validateLeadInput } from '../../../../src/lib/lead-validation'
 import { buildDuplicateLeadWhere } from '../../../../src/lib/lead-duplicates'
 import { PIPELINE_STAGES } from '../../../../src/lib/lead-workflow'
 
@@ -29,10 +29,11 @@ export async function POST(request: NextRequest) {
         const classification = row.classification.toLowerCase() === 'hot' ? 'HOT' : 'COLD'
         const stage = row.stage.toUpperCase().replaceAll(' ', '_')
         const validation = validateLeadInput({ businessName: row.business, leadLink: row.leadLink, phone: row.phone, email: row.email, classification, followUpAt: row.followUp || undefined })
-        if (!division || !owner || !validation.valid || !['hot', 'cold'].includes(row.classification.trim().toLowerCase()) || !PIPELINE_STAGES.includes(stage as typeof PIPELINE_STAGES[number]) || (!row.value && !row.followUp && !row.owner)) throw new Error(`Invalid import row for ${row.business || 'unnamed lead'}`)
+        const estimatedValue = parseLeadValue(row.value)
+        if (!division || !owner || !validation.valid || (row.value.trim() && estimatedValue === null) || !['hot', 'cold'].includes(row.classification.trim().toLowerCase()) || !PIPELINE_STAGES.includes(stage as typeof PIPELINE_STAGES[number]) || (!row.value && !row.followUp && !row.owner)) throw new Error(`Invalid import row for ${row.business || 'unnamed lead'}`)
         const duplicate = await tx.lead.findFirst({ where: buildDuplicateLeadWhere(division.id, validation.normalized), select: { reference: true } })
         if (duplicate) throw new Error(`Duplicate active lead found for ${row.business}`)
-        const lead = await tx.lead.create({ data: { reference: row.id || `LD-${Date.now().toString(36).toUpperCase()}-${count}`, businessName: validation.normalized.businessName, leadLink: validation.normalized.leadLink || null, phone: validation.normalized.phone || null, email: validation.normalized.email || null, ownerName: ownerName || owner.name, classification, stage: stage as 'NEW_LEAD', contactChannels: row.contactChannel ? row.contactChannel.split(/[;,]/).map(channel => channel.trim().toUpperCase()).filter(Boolean) : [], source: row.source || null, estimatedValue: row.value ? Number(row.value.replace(/[^0-9.-]/g, '')) : null, nextFollowUpAt: row.followUp ? new Date(row.followUp) : null, divisionId: division.id, ownerId: owner.id, createdById: user.id, updatedById: user.id, importBatchId: batch.id } })
+        const lead = await tx.lead.create({ data: { reference: row.id || `LD-${Date.now().toString(36).toUpperCase()}-${count}`, businessName: validation.normalized.businessName, leadLink: validation.normalized.leadLink || null, phone: validation.normalized.phone || null, email: validation.normalized.email || null, ownerName: ownerName || owner.name, classification, stage: stage as 'NEW_LEAD', contactChannels: row.contactChannel ? row.contactChannel.split(/[;,]/).map(channel => channel.trim().toUpperCase()).filter(Boolean) : [], source: row.source || null, estimatedValue, nextFollowUpAt: row.followUp ? new Date(row.followUp) : null, divisionId: division.id, ownerId: owner.id, createdById: user.id, updatedById: user.id, importBatchId: batch.id } })
         if (row.comments) await tx.activity.create({ data: { type: 'COMMENT', body: row.comments, leadId: lead.id, userId: user.id } })
         if (row.followUp) {
           const followUp = await tx.followUp.create({ data: { scheduledAt: new Date(row.followUp), note: row.comments || null, leadId: lead.id, userId: owner.id } })

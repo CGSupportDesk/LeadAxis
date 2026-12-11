@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getCurrentUser } from '../../../../../src/server/auth'
 import { prisma } from '../../../../../src/server/prisma'
 import { parseLeadsFromCsv, parseLeadsFromSpreadsheet } from '../../../../../src/lib/csv'
-import { normalizePhone, validateLeadInput } from '../../../../../src/lib/lead-validation'
+import { normalizePhone, parseLeadValue, validateLeadInput } from '../../../../../src/lib/lead-validation'
 import { duplicateLeadKeys } from '../../../../../src/lib/lead-duplicates'
 import { PIPELINE_STAGES } from '../../../../../src/lib/lead-workflow'
 
@@ -36,6 +36,7 @@ export async function POST(request: NextRequest) {
       if (!owner) errors.push('Active owner not found in division')
       if (!validation.valid) errors.push(...Object.values(validation.errors))
       if (!ownerName) errors.push('Owner name is required')
+      if (row.value.trim() && parseLeadValue(row.value) === null) errors.push('Estimated deal value must be a non-negative number')
       if (!['hot', 'cold'].includes(classification)) errors.push('Classification must be Hot or Cold')
       if (!PIPELINE_STAGES.includes(stage as typeof PIPELINE_STAGES[number])) errors.push('Invalid pipeline stage')
       if (division && validation.valid && duplicateKeys.some(key => existingKeys.has(key))) errors.push('Duplicate active lead already exists in this division')

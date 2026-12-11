@@ -16,6 +16,13 @@ export function normalizePhone(value: string): string {
   return value.trim().replace(/[().\s-]/g, '')
 }
 
+export function parseLeadValue(value: string): number | null {
+  const trimmed = value.trim()
+  if (!trimmed) return null
+  const parsed = Number(trimmed.replace(/[^0-9.-]/g, ''))
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null
+}
+
 export function validateLeadInput(input: LeadInput): ValidationResult {
   const errors: Record<string, string> = {}
   const businessName = input.businessName.trim()

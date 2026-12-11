@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { canAccessLead, canAssignLeads, canCreateForDivision, canViewAllReports } from '../src/lib/authz'
 import { summarizeLeads } from '../src/lib/analytics'
-import { validateLeadInput } from '../src/lib/lead-validation'
+import { parseLeadValue, validateLeadInput } from '../src/lib/lead-validation'
 import { changeLeadStage } from '../src/lib/lead-workflow'
 import { createSessionToken, hashSessionToken, sessionExpiry } from '../src/lib/session'
 import { parseLeadsFromCsv, parseLeadsFromSpreadsheet, serializeLeadsToCsv } from '../src/lib/csv'
@@ -47,6 +47,9 @@ describe('LeadAxis contact normalization', () => {
   it('normalizes contact fields consistently for create, import, and edit flows', () => {
     expect(validateLeadInput({ businessName: 'Acme', phone: '+91 (98765) 43210', classification: 'COLD' })).toMatchObject({ valid: true, normalized: { phone: '+919876543210' } })
     expect(validateLeadInput({ businessName: 'Acme', email: 'HELLO@ACME.TEST', classification: 'COLD' })).toMatchObject({ valid: true, normalized: { email: 'hello@acme.test' } })
+    expect(parseLeadValue('₹ 50,000')).toBe(50000)
+    expect(parseLeadValue('-10')).toBeNull()
+    expect(parseLeadValue('not-a-number')).toBeNull()
   })
 })
 
