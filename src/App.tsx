@@ -540,7 +540,7 @@ export default function App({ user }: { user: CurrentUser }) {
                 title={collapsed ? label : undefined}
               >
                 <Icon size={18} />
-                <span>{label}</span>
+                {!collapsed && <span>{label}</span>}
               </button>
             ))}
           </div>
