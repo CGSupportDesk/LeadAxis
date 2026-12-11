@@ -164,6 +164,7 @@ model Lead {
   activities          Activity[]
   followUps           FollowUp[]
   attachments         Attachment[]
+  notifications       Notification[]
   importBatchId       String?
   importBatch         ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
   createdAt           DateTime          @default(now())
@@ -245,9 +246,12 @@ model Notification {
   dedupeKey String   @unique
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  relatedLeadId String?
+  relatedLead   Lead? @relation(fields: [relatedLeadId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
 
   @@index([userId, readAt, createdAt])
+  @@index([relatedLeadId])
 }
 
 model SavedFilter {

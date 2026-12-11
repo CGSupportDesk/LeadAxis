@@ -655,7 +655,7 @@ export default function App({ user }: { user: CurrentUser }) {
           <div
             style={{ display: active === "Notifications" ? "block" : "none" }}
           >
-            <NotificationsView notify={notify} />
+            <NotificationsView notify={notify} onOpenLead={(reference) => { setQuery(reference); setLeadPage(1); setActive("Leads"); }} />
           </div>
           <div style={{ display: active === "Audit log" ? "block" : "none" }}>
             <AuditView notify={notify} />

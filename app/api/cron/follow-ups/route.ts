@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   let created = 0
   for (const followUp of due) {
     const dedupeKey = followUpNotificationDedupeKey(followUp.id, followUp.scheduledAt)
-    const result = await prisma.notification.createMany({ data: [{ userId: followUp.userId, dedupeKey, title: 'Follow-up due', body: `${followUp.lead.reference} · ${followUp.lead.businessName} needs attention.` }], skipDuplicates: true })
+    const result = await prisma.notification.createMany({ data: [{ userId: followUp.userId, dedupeKey, title: 'Follow-up due', body: `${followUp.lead.reference} · ${followUp.lead.businessName} needs attention.`, relatedLeadId: followUp.leadId }], skipDuplicates: true })
     created += result.count
   }
   return NextResponse.json({ scanned: due.length, created })
