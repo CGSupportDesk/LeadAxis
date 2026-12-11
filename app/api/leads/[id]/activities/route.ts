@@ -4,7 +4,7 @@ import { getCurrentUser } from '../../../../../src/server/auth'
 import { prisma } from '../../../../../src/server/prisma'
 import { assertLeadAccess } from '../../../../../src/lib/authz'
 
-const activitySchema = z.object({ type: z.enum(['COMMENT', 'CALL', 'WHATSAPP', 'INSTAGRAM', 'EMAIL']), body: z.string().trim().min(1).max(5000) })
+const activitySchema = z.object({ type: z.enum(['COMMENT', 'CALL', 'WHATSAPP', 'INSTAGRAM', 'EMAIL']), body: z.string().trim().min(1).max(5000), outcome: z.string().trim().max(240).optional().or(z.literal('')) })
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser(request)
@@ -28,9 +28,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     assertLeadAccess(user, lead)
     const contactActivity = input.type !== 'COMMENT'
     const activity = await prisma.$transaction(async tx => {
-      const created = await tx.activity.create({ data: { type: input.type, body: input.body, leadId: id, userId: user.id } })
+      const created = await tx.activity.create({ data: { type: input.type, body: input.body, leadId: id, userId: user.id, metadata: input.outcome ? { outcome: input.outcome } : undefined } })
       await tx.lead.update({ where: { id }, data: { lastContactedAt: contactActivity ? new Date() : lead.lastContactedAt, updatedById: user.id, version: { increment: 1 } } })
-      await tx.auditLog.create({ data: { action: contactActivity ? 'CONTACT_RECORDED' : 'COMMENT_ADDED', entityType: 'Lead', entityId: id, after: { activityId: created.id, type: created.type }, userId: user.id } })
+      await tx.auditLog.create({ data: { action: contactActivity ? 'CONTACT_RECORDED' : 'COMMENT_ADDED', entityType: 'Lead', entityId: id, after: { activityId: created.id, type: created.type, ...(input.outcome ? { outcome: input.outcome } : {}) }, userId: user.id } })
       return created
     })
     return NextResponse.json({ activity }, { status: 201 })

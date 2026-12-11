@@ -154,6 +154,7 @@ export default function App({ user }: { user: CurrentUser }) {
   const [leadSources, setLeadSources] = useState<string[]>([]);
   const [serviceInterests, setServiceInterests] = useState<string[]>([]);
   const [contactChannels, setContactChannels] = useState<string[]>(['Call', 'WhatsApp', 'Instagram']);
+  const [contactOutcomes, setContactOutcomes] = useState<string[]>(['Connected', 'No answer', 'Interested', 'Not interested', 'Call back requested']);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
 
   const notify = (message: string) => {
@@ -259,6 +260,11 @@ export default function App({ user }: { user: CurrentUser }) {
           Array.isArray(payload.settings?.contactChannels)
             ? payload.settings.contactChannels
             : ['Call', 'WhatsApp', 'Instagram'],
+        );
+        setContactOutcomes(
+          Array.isArray(payload.settings?.contactOutcomes)
+            ? payload.settings.contactOutcomes
+            : ['Connected', 'No answer', 'Interested', 'Not interested', 'Call back requested'],
         );
       })
       .catch((error) =>
@@ -1337,6 +1343,7 @@ export default function App({ user }: { user: CurrentUser }) {
           }}
           notify={notify}
           isAdmin={user.role === "ADMIN"}
+          contactOutcomes={contactOutcomes}
         />
       )}
       {toast && (
