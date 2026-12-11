@@ -146,6 +146,7 @@ export default function App({ user }: { user: CurrentUser }) {
     "HOT" | "COLD"
   >("COLD");
   const [newLeadFollowUp, setNewLeadFollowUp] = useState("");
+  const [newLeadFollowUpTime, setNewLeadFollowUpTime] = useState("09:00");
   const [newLeadChannels, setNewLeadChannels] = useState<string[]>([]);
   const [newLeadComments, setNewLeadComments] = useState("");
   const [newLeadValue, setNewLeadValue] = useState("");
@@ -327,7 +328,7 @@ export default function App({ user }: { user: CurrentUser }) {
         comments: newLeadComments,
         estimatedValue: newLeadValue ? Number(newLeadValue) : undefined,
         nextFollowUpAt: newLeadFollowUp
-          ? new Date(`${newLeadFollowUp}T09:00:00`).toISOString()
+          ? new Date(`${newLeadFollowUp}T${newLeadFollowUpTime || "09:00"}:00`).toISOString()
           : undefined,
         source: newLeadSource,
         serviceInterest: newLeadServiceInterest,
@@ -348,6 +349,7 @@ export default function App({ user }: { user: CurrentUser }) {
     setNewLeadEmail("");
     setNewLeadLink("");
     setNewLeadFollowUp("");
+    setNewLeadFollowUpTime("09:00");
     setNewLeadClassification("COLD");
     setNewLeadChannels([]);
     setNewLeadComments("");
@@ -1285,11 +1287,20 @@ export default function App({ user }: { user: CurrentUser }) {
               </label>
               <label>
                 Next follow-up
-                    <input
+                <input
                   type="date"
                   value={newLeadFollowUp}
-                      min={new Date().toISOString().slice(0, 10)}
+                  min={new Date().toISOString().slice(0, 10)}
                   onChange={(event) => setNewLeadFollowUp(event.target.value)}
+                />
+              </label>
+              <label>
+                Follow-up time
+                <input
+                  type="time"
+                  value={newLeadFollowUpTime}
+                  onChange={(event) => setNewLeadFollowUpTime(event.target.value)}
+                  disabled={!newLeadFollowUp}
                 />
               </label>
               <label className="wide">
