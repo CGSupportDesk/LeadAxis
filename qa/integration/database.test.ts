@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { afterAll, describe, expect, it } from 'vitest'
 import { leadVisibilityWhere } from '../../src/server/authorization'
+import { NextRequest } from 'next/server'
+import { GET as runReminders } from '../../app/api/cron/reminders/route'
 
 const integrationEnabled = Boolean(process.env.INTEGRATION_DATABASE_URL)
 const describeIntegration = integrationEnabled ? describe : describe.skip
@@ -84,6 +86,32 @@ describeIntegration('LeadAxis PostgreSQL integration', () => {
       await prisma.auditLog.deleteMany({ where: { userId: user.id } })
       await prisma.lead.deleteMany({ where: { divisionId: division.id } })
       await prisma.importBatch.deleteMany({ where: { createdById: user.id } })
+      await prisma.user.delete({ where: { id: user.id } })
+      await prisma.division.delete({ where: { id: division.id } })
+    }
+  })
+
+  it('authorizes reminder execution and deduplicates due notifications', async () => {
+    const suffix = randomUUID()
+    const division = await prisma.division.create({ data: { name: `Reminder ${suffix}`, description: 'Test-only division' } })
+    const user = await prisma.user.create({ data: { employeeId: `REM-${suffix.slice(0, 12)}`, name: 'Reminder User', username: `reminder-${suffix}`, usernameNormalized: `reminder-${suffix}`, passwordHash: 'test-hash', divisionId: division.id } })
+    let leadId = ''
+    try {
+      const lead = await prisma.lead.create({ data: { reference: `REM-${suffix}`, businessName: 'Reminder Lead', contactChannels: [], divisionId: division.id, ownerId: user.id, createdById: user.id, updatedById: user.id } })
+      leadId = lead.id
+      const followUp = await prisma.followUp.create({ data: { scheduledAt: new Date(Date.now() - 60_000), leadId: lead.id, userId: user.id } })
+      const cronSecret = process.env.CRON_SECRET ?? 'integration-cron-secret'
+      const unauthorized = await runReminders(new NextRequest('http://localhost/api/cron/reminders'))
+      expect(unauthorized.status).toBe(401)
+      const first = await runReminders(new NextRequest('http://localhost/api/cron/reminders', { headers: { authorization: `Bearer ${cronSecret}` } }))
+      const second = await runReminders(new NextRequest('http://localhost/api/cron/reminders', { headers: { authorization: `Bearer ${cronSecret}` } }))
+      await expect(first.json()).resolves.toMatchObject({ scanned: 1, created: 1 })
+      await expect(second.json()).resolves.toMatchObject({ scanned: 1, created: 0 })
+      await expect(prisma.notification.count({ where: { userId: user.id, dedupeKey: { contains: followUp.id } } })).resolves.toBe(1)
+    } finally {
+      await prisma.notification.deleteMany({ where: { userId: user.id } })
+      if (leadId) await prisma.followUp.deleteMany({ where: { leadId } })
+      await prisma.lead.deleteMany({ where: { divisionId: division.id } })
       await prisma.user.delete({ where: { id: user.id } })
       await prisma.division.delete({ where: { id: division.id } })
     }
