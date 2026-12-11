@@ -6,6 +6,8 @@ Create the first administrator through the controlled `admin:create` command aft
 
 Create additional administrators or division employees through the controlled `user:create` command. It prompts for the username, name, password, role, and division, refuses duplicate usernames, and keeps credentials out of source control.
 
+For the standard internal setup, the deliberate `users:bootstrap` command can create or update `admin`, `kris` in Studio, and `sach` in EdTech from operator-shell environment variables. Run it only against the intended production database and never commit those variables.
+
 ## Team management
 
 Administrators can create employees, choose usernames, assign Studio or EdTech, set targets, reset passwords, and activate or deactivate accounts. Keep historical employee records; do not delete users referenced by leads or audit logs.

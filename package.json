@@ -17,6 +17,7 @@
     "start": "next start",
     "admin:create": "tsx scripts/admin-create.ts",
     "user:create": "tsx scripts/user-create.ts",
+    "users:bootstrap": "tsx scripts/bootstrap-users.ts",
     "db:generate": "prisma generate",
     "db:migrate:dev": "prisma migrate dev",
     "db:migrate": "prisma migrate deploy",

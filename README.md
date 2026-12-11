@@ -33,6 +33,8 @@ npm run admin:create
 
 To create an additional employee from an operator workstation connected to the intended database, run `npm run user:create`. The command is interactive, refuses duplicate usernames, hashes the password with Argon2id, and never exposes a public setup endpoint. Use the deployed production environment only after pulling its server-only variables securely.
 
+For a deliberate one-time setup of the standard three internal accounts, set `LEADAXIS_ADMIN_PASSWORD`, `LEADAXIS_STUDIO_PASSWORD`, and `LEADAXIS_EDTECH_PASSWORD` in the operator shell and run `npm run users:bootstrap`. It applies only to the connected database, activates the accounts, and never stores those values in the repository.
+
 `npm run db:seed` creates only the Studio and EdTech master data by default. Set `SEED_DEMO_DATA=1` only for fictional development data.
 
 ## Verification
