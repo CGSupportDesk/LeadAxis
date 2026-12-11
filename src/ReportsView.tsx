@@ -47,6 +47,8 @@ export default function ReportsView({
   const [performance, setPerformance] = useState<Performance[]>([]);
   const [targets, setTargets] = useState<Target[]>([]);
   const [divisions, setDivisions] = useState<DivisionOption[]>([]);
+  const [reportDivisionId, setReportDivisionId] = useState("");
+  const [reportUserId, setReportUserId] = useState("");
   const [targetMonth, setTargetMonth] = useState(() =>
     new Date().toISOString().slice(0, 7),
   );
@@ -62,9 +64,12 @@ export default function ReportsView({
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
+    const reportParams = new URLSearchParams({ from: new Date(`${from}T00:00:00`).toISOString(), to: new Date(`${to}T23:59:59`).toISOString() });
+    if (isAdmin && reportDivisionId) reportParams.set("divisionId", reportDivisionId);
+    if (isAdmin && reportUserId) reportParams.set("userId", reportUserId);
     const requests = [
       fetch(
-        `/api/reports/performance?from=${new Date(`${from}T00:00:00`).toISOString()}&to=${new Date(`${to}T23:59:59`).toISOString()}`,
+        `/api/reports/performance?${reportParams.toString()}`,
       ),
       fetch("/api/targets"),
     ];
@@ -86,7 +91,7 @@ export default function ReportsView({
       setTargetDivisionId((current) => current || loadedDivisions[0]?.id || "");
     }
     setLoading(false);
-  }, [from, to]);
+  }, [from, isAdmin, reportDivisionId, reportUserId, to]);
   useEffect(() => {
     void Promise.resolve().then(load);
   }, [load]);
@@ -117,9 +122,10 @@ export default function ReportsView({
       notify("Report start date must be before the end date");
       return;
     }
-    window.location.assign(
-      `/api/reports/performance/export?from=${new Date(`${from}T00:00:00`).toISOString()}&to=${new Date(`${to}T23:59:59`).toISOString()}`,
-    );
+    const params = new URLSearchParams({ from: new Date(`${from}T00:00:00`).toISOString(), to: new Date(`${to}T23:59:59`).toISOString() });
+    if (isAdmin && reportDivisionId) params.set("divisionId", reportDivisionId);
+    if (isAdmin && reportUserId) params.set("userId", reportUserId);
+    window.location.assign(`/api/reports/performance/export?${params.toString()}`);
   }
   function targetFor(row: Performance) {
     return targets.find(
@@ -199,6 +205,8 @@ export default function ReportsView({
             onChange={(event) => setTo(event.target.value)}
           />
         </label>
+        {isAdmin && <label>Division<select value={reportDivisionId} onChange={(event) => { setReportDivisionId(event.target.value); setReportUserId(""); }}><option value="">All divisions</option>{divisions.map((division) => <option key={division.id} value={division.id}>{division.name}</option>)}</select></label>}
+        {isAdmin && <label>Employee<select value={reportUserId} onChange={(event) => setReportUserId(event.target.value)}><option value="">All employees</option>{(divisions.find((division) => division.id === reportDivisionId)?.users ?? divisions.flatMap((division) => division.users)).map((user) => <option key={user.id} value={user.id}>{user.name} · {user.employeeId}</option>)}</select></label>}
         <button className="button primary" type="submit">
           <BarChart3 size={16} /> Run report
         </button>

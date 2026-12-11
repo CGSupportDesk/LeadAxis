@@ -10,7 +10,9 @@ export async function GET(request: NextRequest) {
   const url = new URL(request.url)
   const from = url.searchParams.get('from') ? new Date(url.searchParams.get('from')!) : new Date(new Date().getFullYear(), new Date().getMonth(), 1)
   const to = url.searchParams.get('to') ? new Date(url.searchParams.get('to')!) : new Date()
-  const users = await prisma.user.findMany({ where: actor.role === 'ADMIN' ? { status: 'ACTIVE' } : { id: actor.id, status: 'ACTIVE' }, include: { division: true }, orderBy: { name: 'asc' } })
+  const divisionId = url.searchParams.get('divisionId')
+  const userId = url.searchParams.get('userId')
+  const users = await prisma.user.findMany({ where: actor.role === 'ADMIN' ? { status: 'ACTIVE', ...(divisionId ? { divisionId } : {}), ...(userId ? { id: userId } : {}) } : { id: actor.id, status: 'ACTIVE' }, include: { division: true }, orderBy: { name: 'asc' } })
   const rows = await Promise.all(users.map(async user => {
     const scope = { ownerId: user.id, divisionId: user.divisionId, createdAt: { gte: from, lte: to }, archivedAt: null }
     const [leads, hot, converted, revenue, followUpsDue] = await Promise.all([prisma.lead.count({ where: scope }), prisma.lead.count({ where: { ...scope, classification: 'HOT' } }), prisma.lead.count({ where: { ...scope, stage: 'CONVERTED' } }), prisma.lead.aggregate({ where: { ...scope, stage: 'CONVERTED' }, _sum: { convertedValue: true } }), prisma.followUp.count({ where: { userId: user.id, status: 'PENDING', scheduledAt: { gte: from, lte: to } } })])
