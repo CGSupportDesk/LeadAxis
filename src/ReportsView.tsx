@@ -117,7 +117,7 @@ export default function ReportsView({
     }
     void load();
   }
-  function exportReport() {
+  function exportReport(format: "csv" | "xlsx" = "csv") {
     if (from > to) {
       notify("Report start date must be before the end date");
       return;
@@ -125,6 +125,7 @@ export default function ReportsView({
     const params = new URLSearchParams({ from: new Date(`${from}T00:00:00`).toISOString(), to: new Date(`${to}T23:59:59`).toISOString() });
     if (isAdmin && reportDivisionId) params.set("divisionId", reportDivisionId);
     if (isAdmin && reportUserId) params.set("userId", reportUserId);
+    params.set("format", format);
     window.location.assign(`/api/reports/performance/export?${params.toString()}`);
   }
   function targetFor(row: Performance) {
@@ -183,8 +184,11 @@ export default function ReportsView({
           <button className="button secondary" onClick={() => void load()}>
             <RefreshCw size={16} /> Refresh
           </button>
-          <button className="button secondary" onClick={exportReport}>
+          <button className="button secondary" onClick={() => exportReport("csv")}>
             Export CSV
+          </button>
+          <button className="button secondary" onClick={() => exportReport("xlsx")}>
+            Export Excel
           </button>
         </div>
       </div>
